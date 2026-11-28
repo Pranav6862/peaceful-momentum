@@ -1,9 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppSettings, Task } from '../types';
 import { createBackup, parseBackup, type PetalsBackup } from '../utils/backup';
 import { getSupportUrl } from '../utils/support';
 import { playGentleClick } from '../utils/clickSound';
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface SettingsPanelProps {
   settings: AppSettings;
@@ -31,10 +36,46 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const [pendingBackup, setPendingBackup] = useState<PetalsBackup | null>(null);
   const [backupMessage, setBackupMessage] = useState('');
   const [soundMessage, setSoundMessage] = useState('');
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+  const [installMessage, setInstallMessage] = useState('');
+
+  useEffect(() => {
+    const onInstallable = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      setInstalled(true);
+      setInstallMessage('Petals has been installed. 🌸');
+    };
+    window.addEventListener('beforeinstallprompt', onInstallable);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onInstallable);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const installPetals = async () => {
+    if (!installPrompt) return;
+    const prompt = installPrompt;
+    setInstallPrompt(null);
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === 'dismissed') setInstallMessage('You can install Petals later using your browser menu.');
+    } catch {
+      setInstallMessage('Use your browser menu to install Petals, or follow the steps below.');
+    }
+  };
 
   const previewClick = async (kind: 'click' | 'complete') => {
-    if ((settings.clickVolume ?? 70) === 0) { setSoundMessage('Click volume is muted.'); return; }
-    const started = await playGentleClick(kind, settings.clickVolume ?? 70);
+    const started = await playGentleClick(kind);
     setSoundMessage(started ? 'Playback started. Check your device volume if you can’t hear it.' : 'Sound could not play. Check your browser and device audio settings.');
   };
 
@@ -249,14 +290,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
                 {settings.clickSounds && (
                   <div className="mt-4 space-y-3">
-                    <label className={`flex items-center gap-3 text-[12px] ${textMuted}`}>
-                      <span>Click volume</span>
-                      <input type="range" min="0" max="100" aria-label="Click volume" value={settings.clickVolume ?? 70}
-                        onChange={(event) => onUpdate({ clickVolume: Number(event.target.value) })}
-                        className="min-w-0 flex-1 sound-volume"
-                        style={{ background: `linear-gradient(to right, ${darkMode ? '#db9eb4' : '#c77d97'} ${settings.clickVolume ?? 70}%, ${darkMode ? '#55505c' : '#ded5d5'} ${settings.clickVolume ?? 70}%)` }} />
-                      <span className="w-9 text-right tabular-nums">{settings.clickVolume ?? 70}%</span>
-                    </label>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" data-sound-preview onClick={() => void previewClick('click')} className={`min-h-10 px-3 rounded-xl border text-[12px] ${darkMode ? 'border-[#3a3a4e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 text-slate-700 hover:bg-rose-50'}`}>Try click</button>
                       <button type="button" data-sound-preview onClick={() => void previewClick('complete')} className={`min-h-10 px-3 rounded-xl border text-[12px] ${darkMode ? 'border-[#3a3a4e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 text-slate-700 hover:bg-rose-50'}`}>Try completion</button>
@@ -283,6 +316,31 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   />
                 </div>
               </div>
+              {/* A simple guide to saving Petals to your device. */}
+              <div className={`border-t pt-5 ${divider}`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Install Petals</p>
+                {installed ? (
+                  <p className={`text-[13px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
+                ) : (
+                  <>
+                    <p className={`text-[13px] leading-relaxed ${textMuted}`}>Keep Petals close by, just like an app.</p>
+                    {installPrompt && (
+                      <button type="button" onClick={() => void installPetals()}
+                        className={`min-h-11 mt-3 px-4 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#3a3a4e] bg-[#1e1e2e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 bg-rose-50/60 text-slate-700 hover:bg-rose-100/70'}`}>
+                        Install Petals
+                      </button>
+                    )}
+                    <div className={`mt-3 space-y-2 text-[13px] leading-relaxed ${textMuted}`}>
+                      <p><span className={`font-medium ${textPrimary}`}>iPhone or iPad:</span> Open Petals in Safari, tap Share, then Add to Home Screen.</p>
+                      <p><span className={`font-medium ${textPrimary}`}>Android:</span> Open the browser menu and choose Install app or Add to Home screen.</p>
+                      <p><span className={`font-medium ${textPrimary}`}>Computer:</span> Look for Install in your browser’s address bar or menu. In Safari on Mac, choose File → Add to Dock, if available.</p>
+                    </div>
+                    <p className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>Your tasks are stored locally. If they don’t appear in the installed app, use a backup to move them.</p>
+                  </>
+                )}
+                {installMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{installMessage}</p>}
+              </div>
+
               {/* A small, private backup for your garden */}
               <div className={`rounded-2xl border p-4 ${darkMode ? 'bg-[#252729] border-[#484b49]' : 'bg-[#F7F4EE] border-[#d9d2c7]'}`}>
                 <h3 className={`text-[15px] font-medium ${darkMode ? 'text-stone-100' : 'text-stone-800'}`}>

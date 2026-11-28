@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { playGentleClick, stopGentleClicks } from '../src/utils/clickSound.ts';
 
-test('playback starts immediately on the user gesture with the chosen volume', async () => {
+test('playback starts immediately on the user gesture at six percent volume', async () => {
   const OriginalAudio = globalThis.Audio;
   const players = [];
   globalThis.Audio = class {
@@ -11,9 +11,9 @@ test('playback starts immediately on the user gesture with the chosen volume', a
     play() { this.started = true; return Promise.resolve(); }
   };
   try {
-    const result = playGentleClick('click', 70);
+    const result = playGentleClick('click');
     assert.equal(players[0].started, true);
-    assert.ok(Math.abs(players[0].volume - 0.56) < 1e-9);
+    assert.ok(Math.abs(players[0].volume - 0.06) < 1e-9);
     assert.equal(await result, true);
     stopGentleClicks();
   } finally { globalThis.Audio = OriginalAudio; }

@@ -1,5 +1,5 @@
 // Keep the offline cache limited to Petals' own public, static resources.
-const CACHE = 'petals-v8';
+const CACHE = 'petals-v10';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -8,7 +8,7 @@ const PRECACHE = [
   '/web-app-manifest-192x192.png',
   '/web-app-manifest-512x512.png',
   '/site.webmanifest',
-  '/audio/soft-touch-clear.mp3',
+  '/audio/soft-creamy-key.wav',
   '/audio/dreamy-complete-clear.mp3',
 ];
 const OPTIONAL_ASSETS = ['/audio/gentle-stream.mp3'];

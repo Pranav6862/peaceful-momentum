@@ -108,8 +108,6 @@ export default function App() {
     'all' | 'active' | 'completed'
   >('all');
   const dayRef = useRef(getTodayString());
-  const clickVolume = useRef(settings.clickVolume ?? 70);
-  clickVolume.current = settings.clickVolume ?? 70;
 
   const darkMode = settings.darkMode;
   const sound = useQuietSoundscape();
@@ -123,7 +121,7 @@ export default function App() {
       if (!(target instanceof Element)) return;
       const control = target.closest('button, a[href], input[type="checkbox"], input[type="radio"], select');
       if (!control || control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true' || control.hasAttribute('data-sound-preview')) return;
-      void playGentleClick(control.getAttribute('data-sound') === 'complete' ? 'complete' : 'click', clickVolume.current);
+      void playGentleClick(control.getAttribute('data-sound') === 'complete' ? 'complete' : 'click');
     };
     document.addEventListener('click', onClick, true);
     return () => {

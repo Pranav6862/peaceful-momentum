@@ -1,5 +1,5 @@
 // Short CC0 interface sounds, credited in public/audio/CREDITS.md.
-const urls = { click: '/audio/soft-touch-clear.mp3', complete: '/audio/dreamy-complete-clear.mp3' } as const;
+const urls = { click: '/audio/soft-creamy-key.wav', complete: '/audio/dreamy-complete-clear.mp3' } as const;
 type SoundKind = keyof typeof urls;
 const players = new Map<SoundKind, HTMLAudioElement>();
 
@@ -27,10 +27,10 @@ export function stopGentleClicks(): void {
   }
 }
 
-export function playGentleClick(kind: SoundKind = 'click', volume = 70): Promise<boolean> {
+export function playGentleClick(kind: SoundKind = 'click'): Promise<boolean> {
   try {
     const player = getPlayer(kind);
-    player.volume = Math.max(0, Math.min(100, volume)) / 100 * 0.8;
+    player.volume = 0.06;
     // Invoke play directly in the user's click gesture, not after an async
     // fetch/decode. This is important for browsers with autoplay restrictions.
     player.pause();
