@@ -1,8 +1,9 @@
 // Keep the offline cache limited to Petals' own public, static resources.
-const CACHE = 'petals-v12';
+const CACHE = 'petals-v13';
 const PRECACHE = [
   '/',
   '/index.html',
+  '/about.html',
   '/favicon.svg',
   '/apple-touch-icon.png',
   '/web-app-manifest-192x192.png',
