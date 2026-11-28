@@ -1,6 +1,5 @@
-// public/sw.js
-const CACHE = 'petals-v1';
-
+// Keep the offline cache limited to Petals' own public, static resources.
+const CACHE = 'petals-v8';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -9,47 +8,51 @@ const PRECACHE = [
   '/web-app-manifest-192x192.png',
   '/web-app-manifest-512x512.png',
   '/site.webmanifest',
+  '/audio/soft-touch-clear.mp3',
+  '/audio/dreamy-complete-clear.mp3',
 ];
+const OPTIONAL_ASSETS = ['/audio/gentle-stream.mp3'];
+const CACHEABLE = new Set([...PRECACHE, ...OPTIONAL_ASSETS]);
 
-// Install — cache core files
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE))
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// Activate — clean old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE)
-          .map((key) => caches.delete(key))
-      )
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys
+        .filter((key) => key.startsWith('petals-') && key !== CACHE)
+        .map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch — network first, cache fallback
-// Network first means users always get
-// fresh code when online
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Update cache with fresh response
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => {
-          cache.put(event.request, copy);
-        });
-        return response;
-      })
-      .catch(() => {
-        // Offline fallback — serve from cache
-        return caches.match(event.request);
-      })
-  );
+  const request = event.request;
+  const url = new URL(request.url);
+  // Never intercept form submissions, external resources, or arbitrary paths.
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.search || request.headers.has('range') || !CACHEABLE.has(url.pathname)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(request);
+      // Don't persist errors, redirects, partial responses, or private responses.
+      if (response.ok && response.status === 200 && response.type === 'basic' &&
+          !response.redirected && !/\b(?:no-store|private)\b/i.test(response.headers.get('cache-control') || '')) {
+        try { await cache.put(request, response.clone()); } catch { /* Storage may be full. */ }
+      }
+      return response;
+    } catch (error) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      throw error;
+    }
+  })());
 });

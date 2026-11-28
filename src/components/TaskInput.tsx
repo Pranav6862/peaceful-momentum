@@ -87,6 +87,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
             const idx = PRIORITIES.indexOf(priority);
             setPriority(PRIORITIES[(idx + 1) % PRIORITIES.length]);
           }}
+          aria-label={`Priority: ${priority}. Change priority`}
           title="Cycle priority"
           whileTap={{ scale: 0.8 }}
         />
@@ -94,6 +95,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
         <input
           ref={inputRef}
           type="text"
+          aria-label="New task"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setExpanded(true)}
@@ -106,6 +108,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           {text.trim() && (
             <motion.button
               type="submit"
+              aria-label="Add task"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}

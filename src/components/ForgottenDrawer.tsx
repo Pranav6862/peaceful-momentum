@@ -116,14 +116,16 @@ export const ForgottenDrawer: React.FC<ForgottenDrawerProps> = ({
                         </motion.button>
                         <motion.button
                           whileTap={{ scale: 0.92 }}
-                          onClick={() => onPermanentDelete(task.id)}
+                          onClick={() => {
+                            if (window.confirm('Permanently delete this task? This cannot be undone.')) onPermanentDelete(task.id);
+                          }}
                           className={`text-[11px] px-2.5 py-1 rounded-full transition-all ${
                             darkMode
                               ? 'bg-transparent text-slate-500 hover:text-rose-400'
                               : 'bg-transparent text-slate-400 hover:text-rose-400'
                           }`}
                         >
-                          Release
+                          Delete permanently
                         </motion.button>
                       </div>
                     </motion.div>

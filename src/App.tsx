@@ -1,11 +1,13 @@
 // src/App.tsx
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { v4 as uuidv4 } from 'uuid';
-import { parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 import { Task, AppSettings, Priority, EnergyTag, TaskLifespan } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { playGentleClick, preloadGentleClicks, stopGentleClicks } from './utils/clickSound';
+import { saveBackup, type PetalsBackup } from './utils/backup';
 import {
   getExpiresAt,
   isExpired,
@@ -21,9 +23,11 @@ import { ForgottenDrawer } from './components/ForgottenDrawer';
 import { SettingsPanel } from './components/SettingsPanel';
 import { CelebrationOverlay } from './components/CelebrationOverlay';
 import { AffirmationBar } from './components/AffirmationBar';
+import { QuietSoundscape, useQuietSoundscape } from './components/QuietSoundscape';
 
 const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
+  clickSounds: false,
   dailyResetTime: '08:00',
   lastResetDate: null,
   momentumDays: 0,
@@ -89,8 +93,8 @@ function PriorityWhisper({
 }
 
 export default function App() {
-  const [tasks, setTasks] = useLocalStorage<Task[]>('petals-tasks', []);
-  const [settings, setSettings] = useLocalStorage<AppSettings>(
+  const [tasks, setTasks, replaceTasks] = useLocalStorage<Task[]>('petals-tasks', []);
+  const [settings, setSettings, replaceSettings] = useLocalStorage<AppSettings>(
     'petals-settings',
     DEFAULT_SETTINGS
   );
@@ -103,9 +107,30 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState<
     'all' | 'active' | 'completed'
   >('all');
-  const checkResetRef = useRef(false);
+  const dayRef = useRef(getTodayString());
+  const clickVolume = useRef(settings.clickVolume ?? 70);
+  clickVolume.current = settings.clickVolume ?? 70;
 
   const darkMode = settings.darkMode;
+  const sound = useQuietSoundscape();
+
+  // One listener covers buttons and links, including keyboard activation.
+  useEffect(() => {
+    if (!settings.clickSounds) return;
+    preloadGentleClicks();
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest('button, a[href], input[type="checkbox"], input[type="radio"], select');
+      if (!control || control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true' || control.hasAttribute('data-sound-preview')) return;
+      void playGentleClick(control.getAttribute('data-sound') === 'complete' ? 'complete' : 'click', clickVolume.current);
+    };
+    document.addEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      stopGentleClicks();
+    };
+  }, [settings.clickSounds]);
 
   // Auto dark mode on first load
   useEffect(() => {
@@ -134,62 +159,50 @@ export default function App() {
     }
   }, []);
 
-  // Check for daily reset
+  // Recheck when the app is opened, resumed, or left open across a new day.
   useEffect(() => {
-    if (checkResetRef.current) return;
-    checkResetRef.current = true;
-
-    const unfinishedTasks = tasks.filter(
-      (t) => t.status === 'active' && !isExpired(t)
-    );
-
-    if (
-      unfinishedTasks.length > 0 &&
-      shouldTriggerReset(settings.dailyResetTime, settings.lastResetDate)
-    ) {
-      setResetCandidates(unfinishedTasks);
-      setShowReset(true);
-    }
-
-    // Move expired tasks to forgotten
-    const now = new Date();
-    let hasExpired = false;
-    const updatedTasks = tasks.map((t) => {
-      if (t.status === 'active' && t.expiresAt && now > parseISO(t.expiresAt)) {
-        hasExpired = true;
-        return { ...t, status: 'forgotten' as const };
+    const checkDay = () => {
+      const today = getTodayString();
+      if (dayRef.current !== today) {
+        dayRef.current = today;
+        setSettings((s) => ({ ...s, treeStage: 0 }));
       }
-      return t;
-    });
-    if (hasExpired) setTasks(updatedTasks);
-  }, []);
 
-  // Compute tree stage from momentum days
-  const computedTreeStage = useCallback(() => {
-    const days = settings.momentumDays;
-    if (days >= 21) return 3;
-    if (days >= 10) return 2;
-    if (days >= 3) return 1;
-    return 0;
-  }, [settings.momentumDays]);
+      const expired = tasks.filter((t) => t.status === 'active' && isExpired(t));
+      if (expired.length) {
+        setTasks((prev) => prev.map((t) =>
+          t.status === 'active' && isExpired(t) ? { ...t, status: 'forgotten' } : t
+        ));
+      }
+
+      const unfinished = tasks.filter((t) =>
+        t.status === 'active' && !isExpired(t) &&
+        format(parseISO(t.createdAt), 'yyyy-MM-dd') < today
+      );
+      if (!showReset && unfinished.length &&
+          shouldTriggerReset(settings.dailyResetTime, settings.lastResetDate)) {
+        setResetCandidates(unfinished);
+        setShowReset(true);
+      }
+    };
+    checkDay();
+    const timer = window.setInterval(checkDay, 60_000);
+    window.addEventListener('focus', checkDay);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', checkDay);
+    };
+  }, [tasks, settings.dailyResetTime, settings.lastResetDate, showReset]);
 
   const activeTasks = tasks.filter((t) => t.status === 'active');
   const completedTasks = tasks.filter((t) => t.status === 'completed');
+  const todayCompletedTasks = completedTasks.filter((t) =>
+    t.completedAt && format(parseISO(t.completedAt), 'yyyy-MM-dd') === getTodayString()
+  );
   const forgottenTasks = tasks.filter(
     (t) => t.status === 'forgotten' || t.status === 'archived'
   );
-  const allDone =
-    activeTasks.length > 0 && activeTasks.every((t) => t.status === 'completed');
-
-  // Watch for all-done celebration
-  const prevAllDone = useRef(false);
-  useEffect(() => {
-    if (allDone && !prevAllDone.current) {
-      setCelebrateAll(true);
-      setTimeout(() => setCelebrateAll(false), 7000);
-    }
-    prevAllDone.current = allDone;
-  }, [allDone]);
+  const allDone = activeTasks.length === 0 && todayCompletedTasks.length > 0;
 
   const addPetal = () => {
     const id = uuidv4();
@@ -223,48 +236,42 @@ export default function App() {
   };
 
   const handleComplete = (id: string) => {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? { ...t, status: 'completed', completedAt: new Date().toISOString() }
-          : t
-      )
-    );
-    addPetal();
-
-    // Update momentum + tree stage
-    const today = getTodayString();
-    if (settings.lastActivityDate !== today) {
-      const newDays = settings.momentumDays + 1;
-      const newStage =
-        newDays >= 21 ? 3 : newDays >= 10 ? 2 : newDays >= 3 ? 1 : 0;
-      setSettings((s) => ({
-        ...s,
-        lastActivityDate: today,
-        momentumDays: newDays,
-        treeStage: newStage,
-      }));
-    } else {
-      // Same day — still increment treeStage based on
-      // how many tasks completed today to show daily bloom progress
-      const todayCompleted = completedTasks.length + 1; // +1 for this completion
-      const newStage =
-        todayCompleted >= 8
-          ? 3
-          : todayCompleted >= 4
-          ? 2
-          : todayCompleted >= 1
-          ? 1
-          : 0;
-      setSettings((s) => ({
-        ...s,
-        treeStage: Math.max(s.treeStage, newStage),
-      }));
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    if (task.status === 'completed') {
+      setTasks((prev) => prev.map((t) => t.id === id
+        ? { ...t, status: 'active', completedAt: null, expiresAt: isExpired(t) ? null : t.expiresAt } : t));
+      setCelebrateAll(false);
+      return;
     }
+    if (task.status !== 'active') return;
+    setTasks((prev) => prev.map((t) => t.id === id
+      ? { ...t, status: 'completed', completedAt: new Date().toISOString() } : t));
+    addPetal();
+    if (activeTasks.length === 1) {
+      setCelebrateAll(true);
+      window.setTimeout(() => setCelebrateAll(false), 7000);
+    }
+
+    const today = getTodayString();
+    const count = todayCompletedTasks.length + 1;
+    const stage = count >= 8 ? 3 : count >= 4 ? 2 : 1;
+    setSettings((s) => ({
+      ...s,
+      lastActivityDate: today,
+      momentumDays: s.momentumDays + (s.lastActivityDate === today ? 0 : 1),
+      treeStage: Math.max(s.lastActivityDate === today ? s.treeStage : 0, stage),
+    }));
+  };
+
+  const handleEdit = (id: string, text: string, priority: Priority) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setTasks((prev) => prev.map((task) => task.id === id ? { ...task, text: trimmed, priority } : task));
   };
 
   const handleDelete = (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'forgotten' } : t));
   };
 
   const handleArchive = (id: string) => {
@@ -323,6 +330,14 @@ export default function App() {
     setTasks((prev) => prev.filter((t) => t.id !== id));
   };
 
+  const restoreBackup = (backup: PetalsBackup) => {
+    saveBackup(window.localStorage, backup);
+    replaceTasks(backup.tasks);
+    replaceSettings(backup.settings);
+    setShowReset(false);
+    setResetCandidates([]);
+  };
+
   const updateSettings = (partial: Partial<AppSettings>) => {
     setSettings((s) => ({ ...s, ...partial }));
   };
@@ -367,7 +382,7 @@ export default function App() {
     displayedGroups.medium.length +
     displayedGroups.low.length;
 
-  const treeStage = Math.max(settings.treeStage, computedTreeStage());
+  const treeStage = settings.treeStage;
 
   // Theme classes — all preserved from original
   const appBg = darkMode
@@ -441,14 +456,9 @@ export default function App() {
       >
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              onClick={() => setShowSettings(true)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                darkMode
-                  ? 'hover:bg-[#2a2a3e] text-slate-400'
-                  : 'hover:bg-rose-50 text-slate-400'
-              }`}
+            <span
+              aria-hidden="true"
+              className="w-8 h-8 flex items-center justify-center text-slate-400 flex-shrink-0"
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <circle
@@ -465,7 +475,7 @@ export default function App() {
                   strokeLinecap="round"
                 />
               </svg>
-            </motion.button>
+            </span>
             <div>
               <h1
                 className={`text-[18px] font-light tracking-wide ${
@@ -497,6 +507,7 @@ export default function App() {
             {/* Forgotten drawer button */}
             <motion.button
               whileTap={{ scale: 0.92 }}
+              aria-label="Open forgotten drawer"
               onClick={() => setShowForgottenDrawer(true)}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] transition-colors ${
                 darkMode
@@ -510,9 +521,27 @@ export default function App() {
               )}
             </motion.button>
 
+            {/* Settings */}
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              aria-label="Open settings"
+              title="Settings"
+              onClick={() => setShowSettings(true)}
+              className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center transition-colors ${
+                darkMode ? 'hover:bg-[#2a2a3e] text-slate-400' : 'hover:bg-rose-50 text-slate-400'
+              }`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.13.88a2 2 0 0 1-2.98 1.73l-.76-.44a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.76.44a2 2 0 0 1 0 3.46l-.76.44a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.76-.44a2 2 0 0 1 2.98 1.73l.13.88a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.13-.88a2 2 0 0 1 2.98-1.73l.76.44a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.76-.44a2 2 0 0 1 0-3.46l.76-.44a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.76.44a2 2 0 0 1-2.98-1.73l-.13-.88a2 2 0 0 0-2-1.72z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </motion.button>
+
             {/* Dark mode toggle */}
             <motion.button
               whileTap={{ scale: 0.92 }}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => updateSettings({ darkMode: !darkMode })}
               className={`w-8 h-8 rounded-full flex items-center justify-center text-[15px] transition-colors ${
                 darkMode ? 'hover:bg-[#2a2a3e]' : 'hover:bg-rose-50'
@@ -620,7 +649,7 @@ export default function App() {
                   style={{ fontFamily: 'Crimson Pro, serif' }}
                 >
                   {activeFilter === 'completed'
-                    ? 'Nothing completed yet today'
+                    ? 'Nothing completed yet'
                     : 'Your space is clear'}
                 </p>
                 <p className={`text-[13px] mt-1 ${textMuted}`}>
@@ -637,6 +666,7 @@ export default function App() {
                   task={task}
                   darkMode={darkMode}
                   onComplete={handleComplete}
+                  onEdit={handleEdit}
                   onDelete={handleDelete}
                   onArchive={handleArchive}
                 />
@@ -650,6 +680,7 @@ export default function App() {
                     task={task}
                     darkMode={darkMode}
                     onComplete={handleComplete}
+                  onEdit={handleEdit}
                     onDelete={handleDelete}
                     onArchive={handleArchive}
                   />
@@ -672,6 +703,7 @@ export default function App() {
                     task={task}
                     darkMode={darkMode}
                     onComplete={handleComplete}
+                  onEdit={handleEdit}
                     onDelete={handleDelete}
                     onArchive={handleArchive}
                   />
@@ -705,6 +737,7 @@ export default function App() {
                     task={task}
                     darkMode={darkMode}
                     onComplete={handleComplete}
+                  onEdit={handleEdit}
                     onDelete={handleDelete}
                     onArchive={handleArchive}
                   />
@@ -731,8 +764,8 @@ export default function App() {
                 Today's flow
               </span>
               <span className={`text-[11px] ${textMuted}`}>
-                {completedTasks.length} /{' '}
-                {activeTasks.length + completedTasks.length}
+                {todayCompletedTasks.length} /{' '}
+                {activeTasks.length + todayCompletedTasks.length}
               </span>
             </div>
             <div
@@ -747,9 +780,9 @@ export default function App() {
                 initial={{ width: 0 }}
                 animate={{
                   width: `${
-                    activeTasks.length + completedTasks.length > 0
-                      ? (completedTasks.length /
-                          (activeTasks.length + completedTasks.length)) *
+                    activeTasks.length + todayCompletedTasks.length > 0
+                      ? (todayCompletedTasks.length /
+                          (activeTasks.length + todayCompletedTasks.length)) *
                         100
                       : 0
                   }%`,
@@ -805,6 +838,8 @@ export default function App() {
 
       <SettingsPanel
         settings={settings}
+        tasks={tasks}
+        onRestoreBackup={restoreBackup}
         onUpdate={updateSettings}
         darkMode={darkMode}
         isOpen={showSettings}
@@ -828,17 +863,10 @@ export default function App() {
         />
       </div>
 
-      {/* Breathing dot — preserved */}
-      <motion.div
-        className="fixed bottom-5 left-5 z-20 pointer-events-none"
-        animate={{ opacity: [0.3, 0.6, 0.3], scale: [1, 1.2, 1] }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <div
-          className="w-2 h-2 rounded-full"
-          style={{ background: darkMode ? '#f4b8c840' : '#e8a0b850' }}
-        />
-      </motion.div>
+      {/* Gentle sounds sit quietly at the edge, away from the task flow. */}
+      <div className="fixed bottom-4 left-4 z-30 max-w-[calc(100vw-2rem)]">
+        <QuietSoundscape darkMode={darkMode} sound={sound} />
+      </div>
     </div>
   );
 }

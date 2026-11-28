@@ -71,3 +71,7 @@ input[type="range"]::-webkit-slider-thumb {
 html {
   scroll-behavior: smooth;
 }
+
+/* Visible, keyboard-friendly volume control in both themes. */
+.sound-volume:focus-visible { outline: 2px solid #bc7c94; outline-offset: 4px; }
+.sound-volume::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #f4b8c8; cursor: pointer; }

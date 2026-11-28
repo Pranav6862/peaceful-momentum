@@ -29,6 +29,8 @@ export interface Task {
 
 export interface AppSettings {
   darkMode: boolean;
+  clickSounds?: boolean; // optional for backups from earlier versions
+  clickVolume?: number; // 0–100
   dailyResetTime: string; // "HH:MM" format
   lastResetDate: string | null; // ISO date string "YYYY-MM-DD"
   momentumDays: number; // total days with at least one completion

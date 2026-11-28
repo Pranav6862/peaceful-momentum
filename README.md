@@ -67,3 +67,14 @@ carry forward, delay a day, or release.
 ---
 
 *Show up gently. That's enough.*
+## Optional support link
+
+Set `VITE_SUPPORT_URL` to your **public HTTPS payment page URL** in Vercel's
+project environment variables and redeploy. Petals displays a Support me link
+in Settings when this value is present and valid; otherwise it says the link is
+coming soon. The link opens the provider's page in a new tab. Petals does not
+collect or process payment details itself.
+
+Vite exposes `VITE_` variables to everyone using the app: use only the public
+link, **never** API keys, passwords, webhook secrets, or other credentials. Verify
+the URL and provider yourself, and test the completed payment flow before launch.
