@@ -105,6 +105,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [petals, setPetals] = useState<PetalInstance[]>([]);
   const [celebrateAll, setCelebrateAll] = useState(false);
+  const [timeNow, setTimeNow] = useState(() => Date.now());
   const [activeFilter, setActiveFilter] = useState<
     'all' | 'active' | 'completed'
   >('all');
@@ -161,6 +162,7 @@ export default function App() {
   // Recheck when the app is opened, resumed, or left open across a new day.
   useEffect(() => {
     const checkDay = () => {
+      if (tasks.some((task) => task.status === 'active' && task.expiresAt)) setTimeNow(Date.now());
       const today = getTodayString();
       if (dayRef.current !== today) {
         dayRef.current = today;
@@ -217,6 +219,7 @@ export default function App() {
     energyTag: EnergyTag | null;
     lifespan: TaskLifespan;
     customLifespanDays?: number;
+    customLifespanMinutes?: number;
   }) => {
     const newTask: Task = {
       id: uuidv4(),
@@ -228,7 +231,8 @@ export default function App() {
       completedAt: null,
       lifespan: taskData.lifespan,
       customLifespanDays: taskData.customLifespanDays,
-      expiresAt: getExpiresAt(taskData.lifespan, taskData.customLifespanDays),
+      customLifespanMinutes: taskData.customLifespanMinutes,
+      expiresAt: getExpiresAt(taskData.lifespan, taskData.customLifespanDays, taskData.customLifespanMinutes),
       carryForwardCount: 0,
     };
     setTasks((prev) => [newTask, ...prev]);
@@ -663,6 +667,7 @@ export default function App() {
                 <TaskItem
                   key={task.id}
                   task={task}
+                  now={timeNow}
                   darkMode={darkMode}
                   onComplete={handleComplete}
                   onEdit={handleEdit}
@@ -677,6 +682,7 @@ export default function App() {
                   <TaskItem
                     key={task.id}
                     task={task}
+                    now={timeNow}
                     darkMode={darkMode}
                     onComplete={handleComplete}
                   onEdit={handleEdit}
@@ -700,6 +706,7 @@ export default function App() {
                   <TaskItem
                     key={task.id}
                     task={task}
+                    now={timeNow}
                     darkMode={darkMode}
                     onComplete={handleComplete}
                   onEdit={handleEdit}
@@ -734,6 +741,7 @@ export default function App() {
                   <TaskItem
                     key={task.id}
                     task={task}
+                    now={timeNow}
                     darkMode={darkMode}
                     onComplete={handleComplete}
                   onEdit={handleEdit}

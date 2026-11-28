@@ -7,11 +7,13 @@ import {
   getAgingOpacity,
   getAgingTint,
   formatRelativeDate,
+  formatTimeRemaining,
   isExpired,
 } from '../utils/taskUtils';
 
 interface TaskItemProps {
   task: Task;
+  now: number;
   darkMode: boolean;
   onComplete: (id: string) => void;
   onEdit: (id: string, text: string, priority: Priority) => void;
@@ -21,6 +23,7 @@ interface TaskItemProps {
 
 export const TaskItem: React.FC<TaskItemProps> = ({
   task,
+  now,
   darkMode,
   onComplete,
   onEdit,
@@ -36,6 +39,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const aging = getAgingOpacity(task);
   const tint = getAgingTint(task);
   const expired = isExpired(task);
+  const remaining = task.status === 'active' && task.expiresAt ? formatTimeRemaining(task.expiresAt, now) : null;
   const isCompleted = task.status === 'completed';
 
   // Priority visual weight system
@@ -234,11 +238,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             >
               {formatRelativeDate(task.createdAt)}
             </span>
-            {expired && !isCompleted && (
-              <span className="text-[11px] text-amber-400/80 italic">
-                expired
-              </span>
-            )}
             {task.carryForwardCount > 0 && (
               <span
                 className={`text-[11px] italic ${
@@ -252,11 +251,18 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         </div>
 
         {/* Actions are deliberately available by touch, mouse, and keyboard. */}
-        <motion.button type="button" onClick={() => setShowActions((visible) => !visible)}
-          aria-label="Task options" aria-expanded={showActions}
-          className={`w-11 h-11 flex-shrink-0 rounded-full text-lg leading-none ${darkMode ? 'text-slate-400 hover:bg-[#2a2a3e]' : 'text-slate-500 hover:bg-rose-50'}`}>
-          ⋯
-        </motion.button>
+        <div className="ml-auto flex flex-shrink-0 items-center gap-1">
+          {remaining && (
+            <span title="When its lifespan ends, this task moves to the Forgotten Drawer." className={`whitespace-nowrap text-[13px] leading-none italic [font-family:'Crimson_Pro',serif] ${darkMode ? 'text-[#c9b8c0]' : 'text-[#796970]'}`}>
+              {expired ? 'Moving to the drawer' : remaining}
+            </span>
+          )}
+          <motion.button type="button" onClick={() => setShowActions((visible) => !visible)}
+            aria-label="Task options" aria-expanded={showActions}
+            className={`w-11 h-11 flex-shrink-0 rounded-full text-lg leading-none ${darkMode ? 'text-slate-400 hover:bg-[#2a2a3e]' : 'text-slate-500 hover:bg-rose-50'}`}>
+            ⋯
+          </motion.button>
+        </div>
         <AnimatePresence>
           {showActions && (
             <motion.div

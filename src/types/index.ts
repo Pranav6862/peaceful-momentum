@@ -22,6 +22,7 @@ export interface Task {
   completedAt: string | null;
   lifespan: TaskLifespan;
   customLifespanDays?: number;
+  customLifespanMinutes?: number;
   expiresAt: string | null; // ISO string
   carryForwardCount: number; // how many times it's been carried forward
   notes?: string;
