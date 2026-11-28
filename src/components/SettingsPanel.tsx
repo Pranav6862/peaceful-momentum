@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AppSettings, Task } from '../types';
 import { createBackup, parseBackup, type PetalsBackup } from '../utils/backup';
 import { getSupportUrl } from '../utils/support';
-import { playGentleClick } from '../utils/clickSound';
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -35,7 +34,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const fileInput = useRef<HTMLInputElement>(null);
   const [pendingBackup, setPendingBackup] = useState<PetalsBackup | null>(null);
   const [backupMessage, setBackupMessage] = useState('');
-  const [soundMessage, setSoundMessage] = useState('');
+  const [shareMessage, setShareMessage] = useState('');
+  const [showShareLink, setShowShareLink] = useState(false);
+  const shareUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(() =>
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -74,9 +75,29 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     }
   };
 
-  const previewClick = async (kind: 'click' | 'complete') => {
-    const started = await playGentleClick(kind);
-    setSoundMessage(started ? 'Playback started. Check your device volume if you can’t hear it.' : 'Sound could not play. Check your browser and device audio settings.');
+  const sharePetals = async () => {
+    setShareMessage('');
+    setShowShareLink(false);
+    // Share only the site address, never tasks, settings, or query parameters.
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Petals', text: 'A gentle space for your tasks.', url: shareUrl });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareMessage('Link copied. Share it whenever you like.');
+        return;
+      }
+    } catch {
+      // Some browsers or embedded previews block clipboard access.
+    }
+    setShowShareLink(true);
+    setShareMessage('Select and copy this link to share Petals.');
   };
 
   const downloadBackup = () => {
@@ -90,7 +111,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setBackupMessage('Your backup is ready. Keep it somewhere safe.');
+      setBackupMessage('Backup download started. Check your downloads and keep the file somewhere safe.');
     } catch {
       setBackupMessage('Your backup could not be downloaded. Please try again.');
     }
@@ -115,7 +136,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     try {
       onRestoreBackup(pendingBackup);
       setPendingBackup(null);
-      setBackupMessage('Your garden has been restored. 🌸');
+      setBackupMessage('Backup restored. Your tasks and settings are ready. 🌸');
     } catch (error) {
       setPendingBackup(null);
       setBackupMessage(error instanceof Error && error.message.includes('could not be fully recovered')
@@ -130,6 +151,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const inputBg = darkMode ? 'bg-[#1e1e2e] border-[#3a3a4e] text-rose-100' : 'bg-white border-stone-200 text-slate-700';
   const divider = darkMode ? 'border-[#494550]' : 'border-[#d8d0cb]';
   const sectionHeading = darkMode ? 'text-[#d9c5b9]' : 'text-[#786458]';
+  const sectionCard = `rounded-2xl border p-4 ${darkMode ? 'bg-[#1b1b27] border-[#373541]' : 'bg-[#fcfaf8] border-[#eee7e1]'}`;
 
   const TREE_STAGES = [
     { label: 'Bare branches', desc: 'Just starting out', emoji: '🌿' },
@@ -183,9 +205,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-3">
               {/* Tree stage */}
-              <div>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Blossom stage</p>
                 <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
                   Choose a stage, or let your tree bloom as you complete tasks today.
@@ -218,7 +240,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Stats */}
-              <div className={`border-t pt-5 ${divider}`}>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Your garden</p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
@@ -246,7 +268,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Dark mode */}
-              <div className={`border-t pt-5 ${divider}`}>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Appearance</p>
                 <div className="flex items-center justify-between">
                   <div>
@@ -273,7 +295,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Gentle feedback is optional and separate from ambient sound. */}
-              <div className={`border-t pt-5 ${divider}`}>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Sound</p>
                 <div className="flex items-center justify-between gap-4">
                   <div>
@@ -288,19 +310,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       animate={{ left: settings.clickSounds ? '26px' : '2px' }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
                   </motion.button>
                 </div>
-                {settings.clickSounds && (
-                  <div className="mt-4 space-y-3">
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" data-sound-preview onClick={() => void previewClick('click')} className={`min-h-10 px-3 rounded-xl border text-[12px] ${darkMode ? 'border-[#3a3a4e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 text-slate-700 hover:bg-rose-50'}`}>Try click</button>
-                      <button type="button" data-sound-preview onClick={() => void previewClick('complete')} className={`min-h-10 px-3 rounded-xl border text-[12px] ${darkMode ? 'border-[#3a3a4e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 text-slate-700 hover:bg-rose-50'}`}>Try completion</button>
-                    </div>
-                    {soundMessage && <p role="status" className={`text-[12px] leading-relaxed ${textMuted}`}>{soundMessage}</p>}
-                  </div>
-                )}
+
               </div>
 
               {/* Daily reset time */}
-              <div className={`border-t pt-5 ${divider}`}>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Daily ritual</p>
                 <div>
                   <p className={`text-[14px] font-normal mb-1 ${textPrimary}`}>Check-in time</p>
@@ -317,25 +331,27 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
               </div>
               {/* A simple guide to saving Petals to your device. */}
-              <div className={`border-t pt-5 ${divider}`}>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Install Petals</p>
                 {installed ? (
                   <p className={`text-[13px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
                 ) : (
                   <>
-                    <p className={`text-[13px] leading-relaxed ${textMuted}`}>Keep Petals close by, just like an app.</p>
                     {installPrompt && (
                       <button type="button" onClick={() => void installPetals()}
                         className={`min-h-11 mt-3 px-4 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#3a3a4e] bg-[#1e1e2e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 bg-rose-50/60 text-slate-700 hover:bg-rose-100/70'}`}>
                         Install Petals
                       </button>
                     )}
-                    <div className={`mt-3 space-y-2 text-[13px] leading-relaxed ${textMuted}`}>
-                      <p><span className={`font-medium ${textPrimary}`}>iPhone or iPad:</span> Open Petals in Safari, tap Share, then Add to Home Screen.</p>
-                      <p><span className={`font-medium ${textPrimary}`}>Android:</span> Open the browser menu and choose Install app or Add to Home screen.</p>
-                      <p><span className={`font-medium ${textPrimary}`}>Computer:</span> Look for Install in your browser’s address bar or menu. In Safari on Mac, choose File → Add to Dock, if available.</p>
-                    </div>
-                    <p className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>Your tasks are stored locally. If they don’t appear in the installed app, use a backup to move them.</p>
+                    <details className={`text-[13px] leading-relaxed ${installPrompt ? 'mt-2' : ''} ${textMuted}`}>
+                      <summary className={`cursor-pointer min-h-11 flex items-center gap-2 w-fit focus-visible:outline-2 focus-visible:outline-offset-2 ${textPrimary}`}>How to install <span aria-hidden="true">⌄</span></summary>
+                      <div className="space-y-2 pb-1">
+                        <p><span className={`font-medium ${textPrimary}`}>iPhone / iPad:</span> In Safari, tap Share → Add to Home Screen.</p>
+                        <p><span className={`font-medium ${textPrimary}`}>Android:</span> Browser menu → Install app or Add to Home screen.</p>
+                        <p><span className={`font-medium ${textPrimary}`}>Computer:</span> Use Install in your browser, or File → Add to Dock in Safari on Mac.</p>
+                        <p className="text-[12px]">Tasks may not appear automatically in the installed app. Use a backup to move them if needed.</p>
+                      </div>
+                    </details>
                   </>
                 )}
                 {installMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{installMessage}</p>}
@@ -377,8 +393,20 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 {backupMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{backupMessage}</p>}
               </div>
 
+              {/* Sharing is entirely optional and only starts on request. */}
+              <div className={sectionCard}>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Share Petals</p>
+                <p className={`text-[13px] leading-relaxed ${textMuted}`}>Know someone who might enjoy Petals?</p>
+                <button type="button" onClick={() => void sharePetals()}
+                  className={`min-h-11 mt-3 px-4 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#3a3a4e] bg-[#1e1e2e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 bg-rose-50/60 text-slate-700 hover:bg-rose-100/70'}`}>
+                  Share Petals
+                </button>
+                {shareMessage && <p role="status" className={`text-[12px] leading-relaxed mt-2 ${textMuted}`}>{shareMessage}</p>}
+                {showShareLink && <input aria-label="Petals link to share" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} onClick={(event) => event.currentTarget.select()} className={`w-full min-w-0 min-h-11 mt-2 rounded-xl border px-3 text-[13px] ${inputBg}`} />}
+              </div>
+
               {/* A quiet, optional way to support the maker */}
-              <div className={`border-t pt-5 ${divider}`}>
+              <div className={sectionCard}>
                 <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Support Petals</p>
                 <p className={`text-[13px] leading-relaxed ${textMuted}`}>
                   If Petals brings a little calm to your day, you can help it keep growing.

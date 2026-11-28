@@ -78,7 +78,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
         {/* Priority dot */}
         <motion.button
           type="button"
-          className="flex-shrink-0 w-3.5 h-3.5 rounded-full ring-2 ring-offset-1 transition-all"
+          className="relative flex-shrink-0 w-3.5 h-3.5 rounded-full ring-2 ring-offset-1 transition-all before:content-[''] before:absolute before:-inset-4"
           style={{
             backgroundColor: getPriorityColor(priority),
             outlineColor: getPriorityColor(priority),
@@ -100,7 +100,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setExpanded(true)}
           placeholder="What's gently on your mind…"
-          className={`flex-1 text-[15px] font-light outline-none placeholder:opacity-40 ${inputBg} ${textColor}`}
+          className={`flex-1 min-w-0 text-[16px] font-light outline-none placeholder:opacity-40 ${inputBg} ${textColor}`}
           style={{ fontFamily: 'Inter, sans-serif' }}
         />
 
@@ -113,7 +113,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               whileTap={{ scale: 0.9 }}
-              className="flex-shrink-0 w-7 h-7 rounded-full bg-rose-300/80 flex items-center justify-center text-white text-sm"
+              className="flex-shrink-0 w-11 h-11 rounded-full bg-rose-300/80 flex items-center justify-center text-white text-sm"
             >
               ↩
             </motion.button>
@@ -144,7 +144,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       type="button"
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setPriority(p)}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] border transition-all ${
+                      className={`flex items-center min-h-11 gap-1.5 px-3 py-1 rounded-full text-[12px] border transition-all ${
                         priority === p ? pillActive : `${pillBg} ${pillInactive}`
                       } ${textColor}`}
                     >
@@ -168,7 +168,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       type="button"
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setEnergyTag(energyTag === tag ? null : tag)}
-                      className={`px-2.5 py-1 rounded-full text-[12px] border transition-all ${
+                      className={`min-h-11 px-2.5 py-1 rounded-full text-[12px] border transition-all ${
                         energyTag === tag ? pillActive : `${pillBg} ${pillInactive}`
                       } ${textColor}`}
                     >
@@ -188,7 +188,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       type="button"
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setLifespan(ls.value)}
-                      className={`px-2.5 py-1 rounded-full text-[12px] border transition-all ${
+                      className={`min-h-11 px-2.5 py-1 rounded-full text-[12px] border transition-all ${
                         lifespan === ls.value ? pillActive : `${pillBg} ${pillInactive}`
                       } ${textColor}`}
                     >
@@ -219,7 +219,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
               <button
                 type="button"
                 onClick={() => { setExpanded(false); setText(''); }}
-                className={`text-[12px] ${mutedColor} hover:opacity-80 transition-opacity`}
+                className={`min-h-11 px-2 text-[12px] ${mutedColor} hover:opacity-80 transition-opacity`}
               >
                 Cancel
               </button>
