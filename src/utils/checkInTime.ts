@@ -10,3 +10,9 @@ export function writeCheckInTime(hour: number, minute: number, period: 'AM' | 'P
   const hours = (hour % 12) + (period === 'PM' ? 12 : 0);
   return `${String(hours).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
+
+/** Clamp a typed value on commit; an empty field keeps the saved value. */
+export function clampTimePart(draft: string, min: number, max: number, previous: number): number {
+  if (!/^\d+$/.test(draft)) return previous;
+  return Math.max(min, Math.min(max, Number(draft)));
+}

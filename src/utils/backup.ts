@@ -41,6 +41,7 @@ function validTask(value: unknown): value is Task {
 function validSettings(value: unknown): value is AppSettings {
   if (!record(value)) return false;
   return typeof value.darkMode === 'boolean' &&
+    (value.biggerText === undefined || typeof value.biggerText === 'boolean') &&
     (value.clickSounds === undefined || typeof value.clickSounds === 'boolean') &&
     (value.clickVolume === undefined || (nonNegativeInteger(value.clickVolume) && (value.clickVolume as number) <= 100)) &&
     typeof value.dailyResetTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.dailyResetTime) &&
