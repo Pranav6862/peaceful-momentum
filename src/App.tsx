@@ -13,6 +13,7 @@ import {
   isExpired,
   shouldTriggerReset,
   getTodayString,
+  moveTaskAside,
 } from './utils/taskUtils';
 
 import { CherryBlossomTree, FloatingPetal } from './components/CherryBlossomTree';
@@ -200,7 +201,7 @@ export default function App() {
   const forgottenTasks = tasks.filter(
     (t) => t.status === 'forgotten' || t.status === 'archived'
   );
-  const allDone = activeTasks.length === 0 && todayCompletedTasks.length > 0;
+  const allDone = celebrateAll && activeTasks.length === 0 && todayCompletedTasks.length > 0;
 
   const addPetal = () => {
     const id = uuidv4();
@@ -269,12 +270,12 @@ export default function App() {
   };
 
   const handleDelete = (id: string) => {
-    setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'forgotten' } : t));
+    setTasks((prev) => prev.map((t) => t.id === id ? moveTaskAside(t, 'forgotten') : t));
   };
 
   const handleArchive = (id: string) => {
     setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status: 'forgotten' } : t))
+      prev.map((t) => (t.id === id ? moveTaskAside(t, 'archived') : t))
     );
   };
 

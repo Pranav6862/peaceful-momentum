@@ -59,7 +59,7 @@ export const ForgottenDrawer: React.FC<ForgottenDrawerProps> = ({
                     Forgotten Drawer
                   </h2>
                   <p className={`text-[12px] mt-0.5 ${textMuted}`}>
-                    Gently set aside — no judgment here
+                    Set aside here, not marked as completed
                   </p>
                 </div>
                 <motion.button
@@ -93,7 +93,7 @@ export const ForgottenDrawer: React.FC<ForgottenDrawerProps> = ({
                       className={`rounded-xl p-3 ${itemBg}`}
                     >
                       <p
-                        className={`text-[13px] font-light line-through ${textPrimary}`}
+                        className={`text-[13px] font-light break-words ${textPrimary}`}
                         style={{ fontFamily: 'Inter, sans-serif' }}
                       >
                         {task.text}

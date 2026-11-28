@@ -1,5 +1,5 @@
 // Short CC0 interface sounds, credited in public/audio/CREDITS.md.
-const urls = { click: '/audio/soft-creamy-key.wav', complete: '/audio/dreamy-complete-clear.mp3' } as const;
+const urls = { click: '/audio/soft-key-v2.wav', complete: '/audio/dreamy-complete-clear.mp3' } as const;
 type SoundKind = keyof typeof urls;
 const players = new Map<SoundKind, HTMLAudioElement>();
 

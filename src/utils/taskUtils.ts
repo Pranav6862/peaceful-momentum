@@ -1,4 +1,4 @@
-import { Task, TaskLifespan } from '../types';
+import type { Task, TaskLifespan } from '../types';
 import { differenceInDays, differenceInHours, parseISO, format } from 'date-fns';
 
 export function getExpiresAt(lifespan: TaskLifespan, customDays?: number): string | null {
@@ -81,4 +81,9 @@ export function getPriorityColor(priority: Task['priority']): string {
 
 export function getEnergyTagShort(tag: string): string {
   return tag.split(' ')[0];
+}
+
+// Removing a task is reversible via the drawer and is never a completion.
+export function moveTaskAside(task: Task, status: 'forgotten' | 'archived'): Task {
+  return { ...task, status, completedAt: null };
 }
