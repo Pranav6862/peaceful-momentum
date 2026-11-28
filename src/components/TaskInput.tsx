@@ -38,7 +38,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
   const [priority, setPriority] = useState<Priority>('medium');
   const [energyTag, setEnergyTag] = useState<EnergyTag | null>(null);
   const [lifespan, setLifespan] = useState<TaskLifespan>('none');
-  const [customDays, setCustomDays] = useState(5);
+  const [customDays, setCustomDays] = useState('5');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -49,7 +49,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
       priority,
       energyTag,
       lifespan,
-      customLifespanDays: lifespan === 'custom' ? customDays : undefined,
+      customLifespanDays: lifespan === 'custom' ? Number(customDays) : undefined,
     });
     setText('');
     setExpanded(false);
@@ -98,8 +98,8 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setExpanded(true)}
           placeholder="What's gently on your mind…"
-          className={`flex-1 min-w-0 text-[16px] font-normal leading-relaxed outline-none ${darkMode ? 'placeholder:text-[#b8aeb8]' : 'placeholder:text-[#897b80]'} ${inputBg} ${textColor}`}
-          style={{ fontFamily: 'Inter, sans-serif' }}
+          className={`flex-1 min-w-0 text-[18px] font-normal leading-relaxed outline-none placeholder:italic ${darkMode ? 'placeholder:text-[#b8aeb8]' : 'placeholder:text-[#897b80]'} ${inputBg} ${textColor}`}
+          style={{ fontFamily: 'Crimson Pro, serif' }}
         />
 
         <AnimatePresence>
@@ -134,7 +134,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
 
               {/* Priority */}
               <div>
-                <p className={`text-[13px] font-medium mb-2 ${mutedColor}`}>Priority</p>
+                <p className={`text-[17px] font-normal leading-snug mb-2 ${mutedColor}`} style={{ fontFamily: 'Crimson Pro, serif' }}>Priority</p>
                 <div className="flex flex-wrap gap-2">
                   {PRIORITIES.map((p) => (
                     <motion.button
@@ -143,7 +143,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setPriority(p)}
                       aria-pressed={priority === p}
-                      className={`flex items-center min-h-11 gap-1.5 px-3 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
+                      className={`flex items-center min-h-11 gap-1.5 px-3 py-1 rounded-xl capitalize text-[16px] font-normal border transition-colors [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         priority === p ? pillActive : `${pillBg} ${pillInactive}`
                       } ${darkMode ? 'text-[#f0e9ed]' : 'text-[#51494d]'}`}
                     >
@@ -160,7 +160,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
 
               {/* Energy tag */}
               <div>
-                <p className={`text-[13px] font-medium mb-2 ${mutedColor}`}>Energy</p>
+                <p className={`text-[17px] font-normal leading-snug mb-2 ${mutedColor}`} style={{ fontFamily: 'Crimson Pro, serif' }}>Energy</p>
                 <div className="flex flex-wrap gap-1.5">
                   {ENERGY_TAGS.map((tag) => (
                     <motion.button
@@ -169,7 +169,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setEnergyTag(energyTag === tag ? null : tag)}
                       aria-pressed={energyTag === tag}
-                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
+                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[16px] font-normal border transition-colors [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         energyTag === tag ? pillActive : `${pillBg} ${pillInactive}`
                       } ${darkMode ? 'text-[#f0e9ed]' : 'text-[#51494d]'}`}
                     >
@@ -182,7 +182,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
 
               {/* Lifespan */}
               <div>
-                <p className={`text-[13px] font-medium mb-2 ${mutedColor}`}>Lifespan</p>
+                <p className={`text-[17px] font-normal leading-snug mb-2 ${mutedColor}`} style={{ fontFamily: 'Crimson Pro, serif' }}>Lifespan</p>
                 <div className="flex flex-wrap gap-1.5">
                   {LIFESPANS.map((ls) => (
                     <motion.button
@@ -191,7 +191,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setLifespan(ls.value)}
                       aria-pressed={lifespan === ls.value}
-                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
+                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[16px] font-normal border transition-colors [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         lifespan === ls.value ? pillActive : `${pillBg} ${pillInactive}`
                       } ${darkMode ? 'text-[#f0e9ed]' : 'text-[#51494d]'}`}
                     >
@@ -206,16 +206,20 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                     animate={{ opacity: 1 }}
                     className="flex items-center gap-2 mt-2"
                   >
+                    <label htmlFor="custom-lifespan" className={`text-[13px] ${mutedColor}`}>Days</label>
                     <input
-                      type="range"
-                      aria-label="Custom lifespan in days"
+                      id="custom-lifespan"
+                      type="number"
+                      inputMode="numeric"
                       min={1}
                       max={30}
+                      step={1}
+                      required
                       value={customDays}
-                      onChange={(e) => setCustomDays(Number(e.target.value))}
-                      className="flex-1 accent-[#ae8999]"
+                      onChange={(e) => setCustomDays(e.target.value)}
+                      className={`w-20 min-h-11 rounded-xl border px-3 text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${darkMode ? 'bg-[#302b37] border-[#514650] text-[#f0e9ed]' : 'bg-[#faf6f5] border-[#e6dbdc] text-[#51494d]'}`}
                     />
-                    <span className={`text-[12px] w-16 ${mutedColor}`}>{customDays} days</span>
+                    <span className={`text-[12px] ${mutedColor}`}>1–30 days</span>
                   </motion.div>
                 )}
               </div>
