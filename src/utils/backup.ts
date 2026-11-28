@@ -33,6 +33,7 @@ function validTask(value: unknown): value is Task {
     timestamp(value.createdAt) && nullableTimestamp(value.completedAt) &&
     oneOf(value.lifespan, ['none', '1day', '3days', '1week', 'custom']) &&
     (value.customLifespanDays === undefined || (nonNegativeInteger(value.customLifespanDays) && (value.customLifespanDays as number) > 0)) &&
+    (value.customLifespanMinutes === undefined || (nonNegativeInteger(value.customLifespanMinutes) && (value.customLifespanMinutes as number) > 0)) &&
     nullableTimestamp(value.expiresAt) && nonNegativeInteger(value.carryForwardCount) &&
     (value.notes === undefined || typeof value.notes === 'string');
 }

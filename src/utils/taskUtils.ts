@@ -1,18 +1,30 @@
 import type { Task, TaskLifespan } from '../types';
 import { differenceInDays, differenceInHours, parseISO, format } from 'date-fns';
 
-export function getExpiresAt(lifespan: TaskLifespan, customDays?: number): string | null {
+export function getExpiresAt(lifespan: TaskLifespan, customDays?: number, customMinutes?: number): string | null {
   if (lifespan === 'none') return null;
-  const now = new Date();
-  let days = 0;
-  if (lifespan === '1day') days = 1;
-  else if (lifespan === '3days') days = 3;
-  else if (lifespan === '1week') days = 7;
-  else if (lifespan === 'custom' && customDays) days = customDays;
-  else return null;
+  const minutes = lifespan === '1day' ? 1440 : lifespan === '3days' ? 4320 :
+    lifespan === '1week' ? 10080 : lifespan === 'custom' ? (customMinutes ?? (customDays ? customDays * 1440 : 0)) : 0;
+  if (!Number.isSafeInteger(minutes) || minutes <= 0) return null;
+  const expiry = Date.now() + minutes * 60_000;
+  // Four-digit years keep timestamps compatible with Petals backups.
+  if (!Number.isSafeInteger(expiry) || expiry > Date.parse('9999-12-31T23:59:59.999Z')) return null;
+  return new Date(expiry).toISOString();
+}
 
-  const expiry = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
-  return expiry.toISOString();
+// Rounded up to whole minutes so a task never appears expired prematurely.
+export function formatTimeRemaining(expiresAt: string, now: number): string | null {
+  const remaining = Date.parse(expiresAt) - now;
+  if (!Number.isFinite(remaining)) return null;
+  if (remaining <= 0) return 'Moving to the drawer';
+  if (remaining < 60_000) return 'Set aside in under a minute';
+  const minutes = Math.ceil(remaining / 60_000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  if (days) return `Set aside in about ${days}d${hours ? ` ${hours}h` : ''}`;
+  if (hours) return `Set aside in about ${hours}h${mins ? ` ${mins}m` : ''}`;
+  return `Set aside in about ${mins}m`;
 }
 
 export function getTaskAge(task: Task): number {
