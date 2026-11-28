@@ -1,9 +1,19 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AppSettings } from '../types';
+import { AppSettings, Task } from '../types';
+import { createBackup, parseBackup, type PetalsBackup } from '../utils/backup';
+import { getSupportUrl } from '../utils/support';
+import { playGentleClick } from '../utils/clickSound';
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface SettingsPanelProps {
   settings: AppSettings;
+  tasks: Task[];
+  onRestoreBackup: (backup: PetalsBackup) => void;
   onUpdate: (settings: Partial<AppSettings>) => void;
   darkMode: boolean;
   isOpen: boolean;
@@ -13,17 +23,113 @@ interface SettingsPanelProps {
 
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   settings,
+  tasks,
+  onRestoreBackup,
   onUpdate,
   darkMode,
   isOpen,
   onClose,
   taskCount,
 }) => {
+  const supportUrl = getSupportUrl(import.meta.env.VITE_SUPPORT_URL);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pendingBackup, setPendingBackup] = useState<PetalsBackup | null>(null);
+  const [backupMessage, setBackupMessage] = useState('');
+  const [soundMessage, setSoundMessage] = useState('');
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+  const [installMessage, setInstallMessage] = useState('');
+
+  useEffect(() => {
+    const onInstallable = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      setInstalled(true);
+      setInstallMessage('Petals has been installed. 🌸');
+    };
+    window.addEventListener('beforeinstallprompt', onInstallable);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onInstallable);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const installPetals = async () => {
+    if (!installPrompt) return;
+    const prompt = installPrompt;
+    setInstallPrompt(null);
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === 'dismissed') setInstallMessage('You can install Petals later using your browser menu.');
+    } catch {
+      setInstallMessage('Use your browser menu to install Petals, or follow the steps below.');
+    }
+  };
+
+  const previewClick = async (kind: 'click' | 'complete') => {
+    const started = await playGentleClick(kind);
+    setSoundMessage(started ? 'Playback started. Check your device volume if you can’t hear it.' : 'Sound could not play. Check your browser and device audio settings.');
+  };
+
+  const downloadBackup = () => {
+    try {
+      const data = JSON.stringify(createBackup(tasks, settings), null, 2);
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `petals-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupMessage('Your backup is ready. Keep it somewhere safe.');
+    } catch {
+      setBackupMessage('Your backup could not be downloaded. Please try again.');
+    }
+  };
+
+  const chooseBackup = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    setPendingBackup(null);
+    setBackupMessage('');
+    if (!file) return;
+    try {
+      if (file.size > 10 * 1024 * 1024) throw new Error('File too large');
+      setPendingBackup(parseBackup(await file.text()));
+    } catch {
+      setBackupMessage('This file could not be read as a Petals backup. Nothing was changed.');
+    }
+  };
+
+  const restore = () => {
+    if (!pendingBackup) return;
+    try {
+      onRestoreBackup(pendingBackup);
+      setPendingBackup(null);
+      setBackupMessage('Your garden has been restored. 🌸');
+    } catch (error) {
+      setPendingBackup(null);
+      setBackupMessage(error instanceof Error && error.message.includes('could not be fully recovered')
+        ? 'Restore could not finish, and the previous data could not be fully recovered. Please use a backup.'
+        : 'Restore could not be saved. Your current garden has not been changed.');
+    }
+  };
+
   const bg = darkMode ? 'bg-[#14141e] border-[#2e2e3e]' : 'bg-white/95 border-rose-100';
   const textPrimary = darkMode ? 'text-rose-50/90' : 'text-slate-700';
   const textMuted = darkMode ? 'text-slate-400' : 'text-slate-500';
-  const inputBg = darkMode ? 'bg-[#2a2a3e] border-[#3a3a4e] text-rose-100' : 'bg-rose-50 border-rose-100 text-slate-700';
-  const divider = darkMode ? 'border-[#2e2e3e]' : 'border-rose-100/60';
+  const inputBg = darkMode ? 'bg-[#1e1e2e] border-[#3a3a4e] text-rose-100' : 'bg-white border-stone-200 text-slate-700';
+  const divider = darkMode ? 'border-[#494550]' : 'border-[#d8d0cb]';
+  const sectionHeading = darkMode ? 'text-[#d9c5b9]' : 'text-[#786458]';
 
   const TREE_STAGES = [
     { label: 'Bare branches', desc: 'Just starting out', emoji: '🌿' },
@@ -57,16 +163,17 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h2
-                    className={`text-[20px] font-light ${textPrimary}`}
+                    className={`text-[24px] font-light leading-tight ${textPrimary}`}
                     style={{ fontFamily: 'Crimson Pro, serif' }}
                   >
                     Settings
                   </h2>
-                  <p className={`text-[12px] mt-0.5 ${textMuted}`}>Gentle customization</p>
+                  <p className={`text-[13px] mt-1 ${textMuted}`}>Gentle customization</p>
                 </div>
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={onClose}
+                  aria-label="Close settings"
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
                     darkMode ? 'hover:bg-[#2a2a3e] text-slate-400' : 'hover:bg-rose-50 text-slate-400'
                   }`}
@@ -76,10 +183,43 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-              {/* Stats */}
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+              {/* Tree stage */}
               <div>
-                <p className={`text-[11px] uppercase tracking-widest mb-3 ${textMuted}`}>Your garden</p>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Blossom stage</p>
+                <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
+                  Choose a stage, or let your tree bloom as you complete tasks today.
+                </p>
+                <div className="space-y-2">
+                  {TREE_STAGES.map((stage, i) => (
+                    <motion.button
+                      key={i}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => onUpdate({ treeStage: i })}
+                      aria-pressed={settings.treeStage === i}
+                      className={`w-full min-h-12 flex items-center gap-3 px-3 py-2 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                        settings.treeStage === i
+                          ? darkMode
+                            ? 'bg-[#2a1a2e] border-rose-400/40'
+                            : 'bg-rose-50 border-rose-300'
+                          : darkMode
+                          ? 'bg-transparent border-[#2e2e3e]'
+                          : 'bg-transparent border-rose-100'
+                      }`}
+                    >
+                      <span className="text-xl" aria-hidden="true">{stage.emoji}</span>
+                      <div>
+                        <p className={`text-[13px] font-medium ${textPrimary}`}>{stage.label}</p>
+                        <p className={`text-[12px] ${textMuted}`}>{stage.desc}</p>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Stats */}
+              <div className={`border-t pt-5 ${divider}`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Your garden</p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { label: 'Active', count: taskCount.active, emoji: '🌱' },
@@ -94,11 +234,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     >
                       <div className="text-xl mb-1">{stat.emoji}</div>
                       <div className={`text-[18px] font-light ${textPrimary}`}>{stat.count}</div>
-                      <div className={`text-[10px] ${textMuted}`}>{stat.label}</div>
+                      <div className={`text-[11px] ${textMuted}`}>{stat.label}</div>
                     </div>
                   ))}
                 </div>
-                <div className={`mt-3 rounded-xl p-3 text-center ${darkMode ? 'bg-[#1e1e2e]' : 'bg-rose-50/60'}`}>
+                <div className={`mt-2 rounded-xl p-3 text-center ${darkMode ? 'bg-[#1e1e2e]' : 'bg-rose-50/60'}`}>
                   <div className="text-xl mb-1">🌸</div>
                   <div className={`text-[18px] font-light ${textPrimary}`}>{settings.momentumDays}</div>
                   <div className={`text-[11px] ${textMuted}`}>days of gentle momentum</div>
@@ -107,14 +247,17 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* Dark mode */}
               <div className={`border-t pt-5 ${divider}`}>
-                <p className={`text-[11px] uppercase tracking-widest mb-3 ${textMuted}`}>Appearance</p>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Appearance</p>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`text-[14px] font-light ${textPrimary}`}>Dark mode</p>
+                    <p className={`text-[14px] font-normal ${textPrimary}`}>Dark mode</p>
                     <p className={`text-[12px] ${textMuted}`}>Easier on the eyes</p>
                   </div>
                   <motion.button
                     onClick={() => onUpdate({ darkMode: !settings.darkMode })}
+                    role="switch"
+                    aria-label="Dark mode"
+                    aria-checked={settings.darkMode}
                     className={`w-12 h-6 rounded-full relative transition-colors duration-300 ${
                       settings.darkMode ? 'bg-rose-400/80' : 'bg-rose-200'
                     }`}
@@ -129,57 +272,136 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
               </div>
 
+              {/* Gentle feedback is optional and separate from ambient sound. */}
+              <div className={`border-t pt-5 ${divider}`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Sound</p>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className={`text-[14px] ${textPrimary}`}>Gentle clicks</p>
+                    <p className={`text-[12px] leading-relaxed ${textMuted}`}>Quiet feedback for buttons, with a special sound for completing a task</p>
+                  </div>
+                  <motion.button type="button" role="switch" aria-label="Gentle clicks" aria-checked={!!settings.clickSounds}
+                    onClick={() => onUpdate({ clickSounds: !settings.clickSounds })}
+                    className={`w-12 h-6 flex-shrink-0 rounded-full relative transition-colors duration-300 ${settings.clickSounds ? 'bg-rose-400/80' : 'bg-rose-200'}`}
+                    whileTap={{ scale: 0.95 }}>
+                    <motion.div className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-sm"
+                      animate={{ left: settings.clickSounds ? '26px' : '2px' }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
+                  </motion.button>
+                </div>
+                {settings.clickSounds && (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" data-sound-preview onClick={() => void previewClick('click')} className={`min-h-10 px-3 rounded-xl border text-[12px] ${darkMode ? 'border-[#3a3a4e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 text-slate-700 hover:bg-rose-50'}`}>Try click</button>
+                      <button type="button" data-sound-preview onClick={() => void previewClick('complete')} className={`min-h-10 px-3 rounded-xl border text-[12px] ${darkMode ? 'border-[#3a3a4e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 text-slate-700 hover:bg-rose-50'}`}>Try completion</button>
+                    </div>
+                    {soundMessage && <p role="status" className={`text-[12px] leading-relaxed ${textMuted}`}>{soundMessage}</p>}
+                  </div>
+                )}
+              </div>
+
               {/* Daily reset time */}
               <div className={`border-t pt-5 ${divider}`}>
-                <p className={`text-[11px] uppercase tracking-widest mb-3 ${textMuted}`}>Daily ritual</p>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Daily ritual</p>
                 <div>
-                  <p className={`text-[14px] font-light mb-1 ${textPrimary}`}>Check-in time</p>
-                  <p className={`text-[12px] mb-3 ${textMuted}`}>
+                  <p className={`text-[14px] font-normal mb-1 ${textPrimary}`}>Check-in time</p>
+                  <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
                     When to gently review unfinished tasks
                   </p>
                   <input
                     type="time"
+                    aria-label="Check-in time"
                     value={settings.dailyResetTime}
-                    onChange={(e) => onUpdate({ dailyResetTime: e.target.value })}
-                    className={`w-full rounded-xl px-3 py-2 text-[14px] border outline-none transition-colors ${inputBg}`}
+                    onChange={(e) => { if (e.target.value) onUpdate({ dailyResetTime: e.target.value }); }}
+                    className={`w-full min-h-11 rounded-xl px-3 py-2 text-[14px] border focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors ${inputBg}`}
                   />
                 </div>
               </div>
-
-              {/* Tree stage */}
+              {/* A simple guide to saving Petals to your device. */}
               <div className={`border-t pt-5 ${divider}`}>
-                <p className={`text-[11px] uppercase tracking-widest mb-3 ${textMuted}`}>Blossom stage</p>
-                <p className={`text-[12px] mb-3 ${textMuted}`}>
-                  Your tree grows with gentle, consistent effort
-                </p>
-                <div className="space-y-2">
-                  {TREE_STAGES.map((stage, i) => (
-                    <motion.button
-                      key={i}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => onUpdate({ treeStage: i })}
-                      className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
-                        settings.treeStage === i
-                          ? darkMode
-                            ? 'bg-[#2a1a2e] border-rose-400/40'
-                            : 'bg-rose-50 border-rose-300'
-                          : darkMode
-                          ? 'bg-transparent border-[#2e2e3e]'
-                          : 'bg-transparent border-rose-100'
-                      }`}
-                    >
-                      <span className="text-2xl">{stage.emoji}</span>
-                      <div>
-                        <p className={`text-[13px] font-medium ${textPrimary}`}>{stage.label}</p>
-                        <p className={`text-[11px] ${textMuted}`}>{stage.desc}</p>
-                      </div>
-                    </motion.button>
-                  ))}
-                </div>
-                <p className={`text-[11px] mt-3 text-center ${textMuted} italic`}>
-                  Tree stage also updates automatically with momentum
-                </p>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Install Petals</p>
+                {installed ? (
+                  <p className={`text-[13px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
+                ) : (
+                  <>
+                    <p className={`text-[13px] leading-relaxed ${textMuted}`}>Keep Petals close by, just like an app.</p>
+                    {installPrompt && (
+                      <button type="button" onClick={() => void installPetals()}
+                        className={`min-h-11 mt-3 px-4 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#3a3a4e] bg-[#1e1e2e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 bg-rose-50/60 text-slate-700 hover:bg-rose-100/70'}`}>
+                        Install Petals
+                      </button>
+                    )}
+                    <div className={`mt-3 space-y-2 text-[13px] leading-relaxed ${textMuted}`}>
+                      <p><span className={`font-medium ${textPrimary}`}>iPhone or iPad:</span> Open Petals in Safari, tap Share, then Add to Home Screen.</p>
+                      <p><span className={`font-medium ${textPrimary}`}>Android:</span> Open the browser menu and choose Install app or Add to Home screen.</p>
+                      <p><span className={`font-medium ${textPrimary}`}>Computer:</span> Look for Install in your browser’s address bar or menu. In Safari on Mac, choose File → Add to Dock, if available.</p>
+                    </div>
+                    <p className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>Your tasks are stored locally. If they don’t appear in the installed app, use a backup to move them.</p>
+                  </>
+                )}
+                {installMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{installMessage}</p>}
               </div>
+
+              {/* A small, private backup for your garden */}
+              <div className={`rounded-2xl border p-4 ${darkMode ? 'bg-[#252729] border-[#484b49]' : 'bg-[#F7F4EE] border-[#d9d2c7]'}`}>
+                <h3 className={`text-[15px] font-medium ${darkMode ? 'text-stone-100' : 'text-stone-800'}`}>
+                  🌱 Keep your garden safe
+                </h3>
+                <p className={`text-[13px] leading-relaxed mt-2 ${darkMode ? 'text-stone-300' : 'text-stone-600'}`}>
+                  <span className={`font-medium ${darkMode ? 'text-stone-100' : 'text-stone-800'}`}>Your tasks stay on this device.</span> Clearing browser data can remove them.
+                </p>
+                <p className={`text-[13px] leading-relaxed mt-2 ${darkMode ? 'text-stone-300' : 'text-stone-600'}`}>
+                  Save a backup to keep your tasks and settings safe or move them to another device. Keep the file private.
+                </p>
+                <div className="flex flex-wrap gap-2 mt-4">
+                  <button type="button" onClick={downloadBackup}
+                    className={`min-h-11 px-4 py-2 rounded-xl border text-[13px] font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#718077] bg-[#414b43] text-[#f0f3ed] hover:bg-[#505c52]' : 'border-[#aabbaa] bg-[#e3ebe0] text-[#334e3b] hover:bg-[#d6e2d3]'}`}>
+                    ↓ Save a backup
+                  </button>
+                  <button type="button" onClick={() => fileInput.current?.click()}
+                    className={`min-h-11 px-4 py-2 rounded-xl border text-[13px] font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#718077] bg-[#414b43] text-[#f0f3ed] hover:bg-[#505c52]' : 'border-[#aabbaa] bg-[#e3ebe0] text-[#334e3b] hover:bg-[#d6e2d3]'}`}>
+                    ↑ Restore a backup
+                  </button>
+                  <input ref={fileInput} type="file" accept=".json,application/json" onChange={chooseBackup} className="hidden" />
+                </div>
+                {pendingBackup && (
+                  <div className={`mt-3 rounded-xl p-3 ${darkMode ? 'bg-[#303230]' : 'bg-white/70'}`}>
+                    <p className={`text-[12px] leading-relaxed ${textPrimary}`}>
+                      Restore {pendingBackup.tasks.length} {pendingBackup.tasks.length === 1 ? 'task' : 'tasks'} and settings? This replaces everything currently on this device. Save a backup first if you want to keep it.
+                    </p>
+                    <div className="flex gap-3 mt-3">
+                      <button type="button" onClick={restore} className={`min-h-10 px-3 rounded-lg border text-[12px] font-medium ${darkMode ? 'bg-stone-200 border-stone-300 text-stone-900' : 'bg-stone-700 border-stone-700 text-white'}`}>Restore backup</button>
+                      <button type="button" onClick={() => setPendingBackup(null)} className={`min-h-10 px-3 rounded-lg border text-[12px] font-medium ${darkMode ? 'border-stone-500 text-stone-200' : 'border-stone-400 bg-white text-stone-700'}`}>Cancel</button>
+                    </div>
+                  </div>
+                )}
+                {backupMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{backupMessage}</p>}
+              </div>
+
+              {/* A quiet, optional way to support the maker */}
+              <div className={`border-t pt-5 ${divider}`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Support Petals</p>
+                <p className={`text-[13px] leading-relaxed ${textMuted}`}>
+                  If Petals brings a little calm to your day, you can help it keep growing.
+                </p>
+                {supportUrl ? (
+                  <>
+                    <a href={supportUrl} target="_blank" rel="noopener noreferrer"
+                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border shadow-sm text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
+                      Support me ↗
+                    </a>
+                    <p className={`text-[12px] leading-relaxed mt-2 ${textMuted}`}>Opens the payment provider in a new tab.</p>
+                  </>
+                ) : (
+                  <div>
+                    <button type="button" disabled
+                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border shadow-sm text-[13px] font-medium cursor-not-allowed ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-300' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#62594d]'}`}>
+                      Support me ↗
+                    </button>
+                    <p className={`text-[12px] mt-2 ${textMuted}`}>Support link coming soon.</p>
+                  </div>
+                )}
+              </div>
+
             </div>
           </motion.div>
         </>

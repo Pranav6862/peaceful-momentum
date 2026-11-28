@@ -3,9 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const AFFIRMATIONS = [
   'Small steps still move you forward.',
-  'You don\'t have to do everything today.',
   'Progress, not perfection.',
-  'Rest is productive too.',
   'Being consistent beats being perfect.',
   'You are allowed to go slowly.',
   'Every small thing you finish is a win.',
