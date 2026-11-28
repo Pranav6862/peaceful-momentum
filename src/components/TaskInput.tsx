@@ -59,14 +59,14 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
   };
 
   const bg = darkMode
-    ? 'bg-[#292b29] border-[#4c514a] focus-within:border-[#869a83]'
-    : 'bg-[#f3f0ea] border-[#dedcd3] focus-within:border-[#a9b8a4]';
-  const textColor = darkMode ? 'text-[#f1eee8]' : 'text-[#454a45]';
-  const mutedColor = darkMode ? 'text-[#c7cbc0]' : 'text-[#687164]';
+    ? 'bg-[#211f2c] border-[#403744] focus-within:border-[#a27f90]'
+    : 'bg-[#f5efef] border-[#e8dede] focus-within:border-[#cbb1ba]';
+  const textColor = darkMode ? 'text-[#f1e9ec]' : 'text-[#4f4b50]';
+  const mutedColor = darkMode ? 'text-[#cbbfc8]' : 'text-[#776a70]';
   const inputBg = darkMode ? 'bg-transparent' : 'bg-transparent';
-  const pillBg = darkMode ? 'bg-[#32342f] hover:bg-[#3c403a]' : 'bg-[#faf9f5] hover:bg-[#f1f3ec]';
-  const pillActive = darkMode ? 'bg-[#465248] border-[#899d88]' : 'bg-[#e1e9dd] border-[#acbda9]';
-  const pillInactive = darkMode ? 'border-[#50534c]' : 'border-[#e1ded6]';
+  const pillBg = darkMode ? 'bg-[#302b37] hover:bg-[#3b3340]' : 'bg-[#faf6f5] hover:bg-[#f3e9eb]';
+  const pillActive = darkMode ? 'bg-[#4a3946] border-[#a78292]' : 'bg-[#eadddf] border-[#cbb0b8]';
+  const pillInactive = darkMode ? 'border-[#514650]' : 'border-[#e6dbdc]';
 
   return (
     <motion.form
@@ -74,11 +74,11 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
       className={`rounded-2xl border backdrop-blur-sm transition-colors duration-300 ${bg}`}
       layout
     >
-      <div className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl ${darkMode ? 'bg-[#30332f]' : 'bg-[#f9f8f3]'}`}>
+      <div className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl ${darkMode ? 'bg-[#292633]' : 'bg-[#faf6f4]'}`}>
         {/* Priority dot */}
         <motion.button
           type="button"
-          className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#728c76]"
+          className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989]"
           onClick={() => {
             const idx = PRIORITIES.indexOf(priority);
             setPriority(PRIORITIES[(idx + 1) % PRIORITIES.length]);
@@ -98,7 +98,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setExpanded(true)}
           placeholder="What's gently on your mind…"
-          className={`flex-1 min-w-0 text-[16px] font-normal leading-relaxed outline-none ${darkMode ? 'placeholder:text-[#b0b7ab]' : 'placeholder:text-[#7a8577]'} ${inputBg} ${textColor}`}
+          className={`flex-1 min-w-0 text-[16px] font-normal leading-relaxed outline-none ${darkMode ? 'placeholder:text-[#b8aeb8]' : 'placeholder:text-[#897b80]'} ${inputBg} ${textColor}`}
           style={{ fontFamily: 'Inter, sans-serif' }}
         />
 
@@ -111,7 +111,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               whileTap={{ scale: 0.9 }}
-              className={`flex-shrink-0 min-h-11 px-3.5 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#728c76] ${darkMode ? 'bg-[#4c5d4f] border-[#809681] text-[#f5f7f1] hover:bg-[#596b5c]' : 'bg-[#d7e4d4] border-[#afc3ad] text-[#304d36] hover:bg-[#cadcc8]'}`}
+              className={`flex-shrink-0 min-h-11 px-3.5 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${darkMode ? 'bg-[#57434f] border-[#9a7888] text-[#f8eff2] hover:bg-[#67515d]' : 'bg-[#eadcde] border-[#cdb5bb] text-[#57454d] hover:bg-[#e3d2d6]'}`}
             >
               Add task
             </motion.button>
@@ -130,7 +130,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           >
             <div className="px-4 pb-4 space-y-4">
               {/* Divider */}
-              <div className={`h-px ${darkMode ? 'bg-[#4b5048]' : 'bg-[#dfded5]'}`} />
+              <div className={`h-px ${darkMode ? 'bg-[#4c414b]' : 'bg-[#e7dddd]'}`} />
 
               {/* Priority */}
               <div>
@@ -143,9 +143,9 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setPriority(p)}
                       aria-pressed={priority === p}
-                      className={`flex items-center min-h-11 gap-1.5 px-3 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#728c76] ${
+                      className={`flex items-center min-h-11 gap-1.5 px-3 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         priority === p ? pillActive : `${pillBg} ${pillInactive}`
-                      } ${darkMode ? 'text-[#efeee8]' : 'text-[#444c43]'}`}
+                      } ${darkMode ? 'text-[#f0e9ed]' : 'text-[#51494d]'}`}
                     >
                       <span
                         className="w-2 h-2 rounded-full"
@@ -169,9 +169,9 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setEnergyTag(energyTag === tag ? null : tag)}
                       aria-pressed={energyTag === tag}
-                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#728c76] ${
+                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         energyTag === tag ? pillActive : `${pillBg} ${pillInactive}`
-                      } ${darkMode ? 'text-[#efeee8]' : 'text-[#444c43]'}`}
+                      } ${darkMode ? 'text-[#f0e9ed]' : 'text-[#51494d]'}`}
                     >
                       {tag}
                       {energyTag === tag && <span aria-hidden="true" className="ml-1 opacity-70">✓</span>}
@@ -191,9 +191,9 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       whileTap={{ scale: 0.92 }}
                       onClick={() => setLifespan(ls.value)}
                       aria-pressed={lifespan === ls.value}
-                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#728c76] ${
+                      className={`min-h-11 px-2.5 py-1 rounded-xl text-[13px] font-normal border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         lifespan === ls.value ? pillActive : `${pillBg} ${pillInactive}`
-                      } ${darkMode ? 'text-[#efeee8]' : 'text-[#444c43]'}`}
+                      } ${darkMode ? 'text-[#f0e9ed]' : 'text-[#51494d]'}`}
                     >
                       {ls.label}
                       {lifespan === ls.value && <span aria-hidden="true" className="ml-1 opacity-70">✓</span>}
@@ -213,7 +213,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       max={30}
                       value={customDays}
                       onChange={(e) => setCustomDays(Number(e.target.value))}
-                      className="flex-1 accent-[#849b80]"
+                      className="flex-1 accent-[#ae8999]"
                     />
                     <span className={`text-[12px] w-16 ${mutedColor}`}>{customDays} days</span>
                   </motion.div>
@@ -224,7 +224,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
               <button
                 type="button"
                 onClick={() => { setExpanded(false); setText(''); }}
-                className={`min-h-11 px-3 rounded-xl text-[13px] ${mutedColor} hover:bg-stone-200/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#728c76] transition-colors`}
+                className={`min-h-11 px-3 rounded-xl text-[13px] ${mutedColor} hover:bg-stone-200/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] transition-colors`}
               >
                 Cancel
               </button>

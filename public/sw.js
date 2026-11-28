@@ -1,5 +1,5 @@
 // Keep the offline cache limited to Petals' own public, static resources.
-const CACHE = 'petals-v11';
+const CACHE = 'petals-v12';
 const PRECACHE = [
   '/',
   '/index.html',

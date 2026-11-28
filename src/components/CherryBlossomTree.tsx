@@ -32,7 +32,7 @@ function generateAmbientPetals(count: number): Petal[] {
   }));
 }
 
-export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = ({
+export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
   stage,
   darkMode,
   celebrateAll = false,
@@ -367,7 +367,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = ({
       )}
     </div>
   );
-};
+});
 
 interface FloatingPetalProps {
   onComplete?: () => void;
