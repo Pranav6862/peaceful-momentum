@@ -134,11 +134,11 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       `}
       style={{ backgroundColor: agingTintColor || undefined }}
     >
-      <div className="flex items-start gap-3 px-4 py-3.5">
+      <div className="flex flex-wrap items-start gap-x-2 gap-y-1 px-3 sm:px-4 py-2">
         {/* Checkbox */}
         <motion.button
           type="button"
-          className="flex-shrink-0 mt-0.5"
+          className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
           onClick={handleComplete}
           aria-label={isCompleted ? 'Mark task active' : 'Complete task'}
           data-sound={isCompleted ? 'click' : 'complete'}
@@ -179,7 +179,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         </motion.button>
 
         {/* Content */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 py-2">
           <div className="flex items-start gap-2 flex-wrap">
             {/* Priority dot */}
             <span
@@ -189,7 +189,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             {/* Text */}
             <p
               className={`
-                text-[14px] leading-relaxed flex-1
+                text-[14px] leading-relaxed flex-1 min-w-0 break-words [overflow-wrap:anywhere]
                 transition-all duration-500
                 ${task.priority === 'high' && !isCompleted
                   ? 'font-normal'
@@ -254,7 +254,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         {/* Actions are deliberately available by touch, mouse, and keyboard. */}
         <motion.button type="button" onClick={() => setShowActions((visible) => !visible)}
           aria-label="Task options" aria-expanded={showActions}
-          className={`w-9 h-9 flex-shrink-0 rounded-full text-lg leading-none ${darkMode ? 'text-slate-400 hover:bg-[#2a2a3e]' : 'text-slate-500 hover:bg-rose-50'}`}>
+          className={`w-11 h-11 flex-shrink-0 rounded-full text-lg leading-none ${darkMode ? 'text-slate-400 hover:bg-[#2a2a3e]' : 'text-slate-500 hover:bg-rose-50'}`}>
           ⋯
         </motion.button>
         <AnimatePresence>
@@ -264,13 +264,13 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 8 }}
               transition={{ duration: 0.15 }}
-              className="flex items-center gap-1 flex-shrink-0"
+              className="w-full flex items-center justify-end gap-1"
             >
               <motion.button
                 type="button" aria-label="Edit task" title="Edit task"
                 whileTap={{ scale: 0.85 }}
                 onClick={() => { setEditText(task.text); setEditPriority(task.priority); setEditing(true); }}
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-[15px] ${darkMode ? 'text-slate-300 hover:bg-[#2a2a3e]' : 'text-slate-600 hover:bg-rose-50'}`}
+                className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] ${darkMode ? 'text-slate-300 hover:bg-[#2a2a3e]' : 'text-slate-600 hover:bg-rose-50'}`}
               >
                 ✎
               </motion.button>
@@ -278,7 +278,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 type="button" aria-label="Archive task"
                 whileTap={{ scale: 0.85 }}
                 onClick={handleArchive}
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] transition-colors ${
+                className={`w-11 h-11 rounded-full flex items-center justify-center text-[13px] transition-colors ${
                   darkMode
                     ? 'hover:bg-[#2a2a3e] text-slate-400 hover:text-slate-300'
                     : 'hover:bg-rose-50 text-slate-400 hover:text-slate-600'
@@ -291,7 +291,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 type="button" aria-label="Let go of task"
                 whileTap={{ scale: 0.85 }}
                 onClick={handleDelete}
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] transition-colors ${
+                className={`w-11 h-11 rounded-full flex items-center justify-center text-[13px] transition-colors ${
                   darkMode
                     ? 'hover:bg-[#2a2a3e] text-slate-400 hover:text-rose-400'
                     : 'hover:bg-rose-50 text-slate-400 hover:text-rose-400'

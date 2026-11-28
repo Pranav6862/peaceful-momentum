@@ -120,7 +120,7 @@ export default function App() {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const control = target.closest('button, a[href], input[type="checkbox"], input[type="radio"], select');
-      if (!control || control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true' || control.hasAttribute('data-sound-preview')) return;
+      if (!control || control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true') return;
       void playGentleClick(control.getAttribute('data-sound') === 'complete' ? 'complete' : 'click');
     };
     document.addEventListener('click', onClick, true);
@@ -653,7 +653,7 @@ export default function App() {
                 <p className={`text-[13px] mt-1 ${textMuted}`}>
                   {activeFilter === 'completed'
                     ? 'Complete a task to see it here'
-                    : 'Add something gently to your mind'}
+                    : 'Add a task above to get started'}
                 </p>
               </motion.div>
             ) : activeFilter === 'completed' ? (
