@@ -200,6 +200,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     Settings
                   </h2>
                   <p className={`text-[13px] mt-1 ${textMuted}`}>Gentle customization</p>
+                  <a href="/about.html" className={`inline-flex min-h-11 items-center text-[13px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
+                    About Petals
+                  </a>
                 </div>
                 <motion.button
                   whileTap={{ scale: 0.9 }}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4b8c8">
+  <title>About Petals — A calm to-do list</title>
+  <meta name="description" content="Meet Petals, a gentle online to-do list. Learn how it keeps tasks on your device, how to make a backup, and how to install it.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light dark; --bg:#fdf8f8; --ink:#47404a; --muted:#6b626a; --line:#e8dde0; --accent:#865e70; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.7; }
+    main { max-width:620px; margin:0 auto; padding:32px 24px 72px; }
+    a { color:var(--accent); text-underline-offset:4px; }
+    a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:2px; }
+    .back { display:inline-flex; min-height:44px; align-items:center; font-size:14px; font-weight:500; }
+    header { padding:36px 0 26px; border-bottom:1px solid var(--line); }
+    .name { display:flex; align-items:center; gap:10px; margin:0 0 16px; color:var(--muted); font-family:'Crimson Pro',Georgia,serif; font-size:19px; line-height:1; }
+    .name svg { flex:none; opacity:.8; }
+    .garden-note { border-left:2px solid var(--line); padding-left:18px; }
+    h1,h2 { font-family:'Crimson Pro',Georgia,serif; font-weight:400; line-height:1.15; }
+    h1 { font-size:clamp(38px,8vw,52px); margin:0; max-width:17ch; }
+    .intro { margin:16px 0 0; color:var(--muted); max-width:53ch; }
+    section { padding-top:28px; }
+    h2 { font-size:25px; margin:0 0 10px; }
+    p { margin:0; max-width:65ch; }
+    p + p { margin-top:12px; }
+    footer { margin-top:36px; border-top:1px solid var(--line); padding-top:20px; }
+    @media (prefers-color-scheme:dark) { :root { --bg:#171620; --ink:#f1e9ed; --muted:#c2b9c1; --line:#48404c; --accent:#e0b3c5; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Back to Petals</a>
+    <header>
+      <p class="name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Petals</p>
+      <h1>A calmer way to keep track of your day.</h1>
+      <p class="intro">Petals is a simple online to-do list for making space for what matters, one task at a time. There’s no account to create.</p>
+    </header>
+    <section>
+      <h2>Keep it simple</h2>
+      <p>Add a task, choose a priority or energy tag if you like, and check it off when it’s done. Petals keeps your list close without asking you to manage a complicated system.</p>
+    </section>
+    <section>
+      <h2>Your tasks stay on your device</h2>
+      <p>Petals stores your tasks in your browser on this device. They don’t automatically sync to other devices, and clearing browser data can remove them.</p>
+      <p class="garden-note">To protect your list or move it elsewhere, open Settings in Petals and save a backup. Restoring a backup replaces the tasks and settings currently on that device, so save a fresh copy first if you need one. Keep backup files private.</p>
+    </section>
+    <section>
+      <h2>Keep Petals close</h2>
+      <p>You can use Petals in your browser, or add it to your home screen or dock where your device supports it. Open Settings → Install Petals for simple instructions.</p>
+    </section>
+    <footer><a class="back" href="/">Open your to-do list</a></footer>
+  </main>
+</body>
+</html>

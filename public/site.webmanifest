@@ -1,7 +1,7 @@
 {
   "name": "Petals",
   "short_name": "Petals",
-  "description": "A calm, minimal todo app built around gentle momentum",
+  "description": "A calm, simple to-do list for your daily tasks",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
