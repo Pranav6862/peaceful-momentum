@@ -21,7 +21,7 @@ async function setup() {
   };
   const caches = {
     open: async () => cache,
-    keys: async () => ['petals-v1', 'petals-v2', 'petals-v3', 'petals-v4', 'petals-v5', 'petals-v6', 'petals-v7', 'petals-v8', 'petals-v9', 'petals-v10', 'another-app-cache'],
+    keys: async () => ['petals-v1', 'petals-v2', 'petals-v3', 'petals-v4', 'petals-v5', 'petals-v6', 'petals-v7', 'petals-v8', 'petals-v9', 'petals-v10', 'petals-v11', 'another-app-cache'],
     delete: async (key) => { removed.push(key); },
   };
   vm.runInNewContext(await readFile('public/sw.js', 'utf8'), { self, caches, URL, fetch: (...args) => network(...args) });
@@ -35,7 +35,7 @@ test('activation only removes older Petals caches', async () => {
   let result;
   listeners.activate({ waitUntil: (promise) => { result = promise; } });
   await result;
-  assert.deepEqual(removed, ['petals-v1', 'petals-v2', 'petals-v3', 'petals-v4', 'petals-v5', 'petals-v6', 'petals-v7', 'petals-v8', 'petals-v9']);
+  assert.deepEqual(removed, ['petals-v1', 'petals-v2', 'petals-v3', 'petals-v4', 'petals-v5', 'petals-v6', 'petals-v7', 'petals-v8', 'petals-v9', 'petals-v10']);
 });
 
 test('only same-origin static GET requests are intercepted', async () => {

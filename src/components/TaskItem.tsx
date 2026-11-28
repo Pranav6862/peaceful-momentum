@@ -264,41 +264,41 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 8 }}
               transition={{ duration: 0.15 }}
-              className="w-full flex items-center justify-end gap-1"
+              className="w-full flex flex-wrap items-center justify-end gap-1"
             >
               <motion.button
                 type="button" aria-label="Edit task" title="Edit task"
                 whileTap={{ scale: 0.85 }}
                 onClick={() => { setEditText(task.text); setEditPriority(task.priority); setEditing(true); }}
-                className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] ${darkMode ? 'text-slate-300 hover:bg-[#2a2a3e]' : 'text-slate-600 hover:bg-rose-50'}`}
+                className={`min-h-11 px-3 rounded-xl flex items-center justify-center gap-1 text-[13px] ${darkMode ? 'text-slate-300 hover:bg-[#2a2a3e]' : 'text-slate-600 hover:bg-rose-50'}`}
               >
-                ✎
+                <span aria-hidden="true">✎</span> Edit
               </motion.button>
               <motion.button
                 type="button" aria-label="Archive task"
                 whileTap={{ scale: 0.85 }}
                 onClick={handleArchive}
-                className={`w-11 h-11 rounded-full flex items-center justify-center text-[13px] transition-colors ${
+                className={`min-h-11 px-3 rounded-xl flex items-center justify-center gap-1 text-[13px] transition-colors ${
                   darkMode
                     ? 'hover:bg-[#2a2a3e] text-slate-400 hover:text-slate-300'
                     : 'hover:bg-rose-50 text-slate-400 hover:text-slate-600'
                 }`}
                 title="Archive"
               >
-                📁
+                <span aria-hidden="true">📁</span> Archive
               </motion.button>
               <motion.button
-                type="button" aria-label="Let go of task"
+                type="button" aria-label="Remove task to forgotten drawer"
                 whileTap={{ scale: 0.85 }}
                 onClick={handleDelete}
-                className={`w-11 h-11 rounded-full flex items-center justify-center text-[13px] transition-colors ${
+                className={`min-h-11 px-3 rounded-xl flex items-center justify-center gap-1 text-[13px] transition-colors ${
                   darkMode
                     ? 'hover:bg-[#2a2a3e] text-slate-400 hover:text-rose-400'
                     : 'hover:bg-rose-50 text-slate-400 hover:text-rose-400'
                 }`}
-                title="Let go"
+                title="Remove to forgotten drawer"
               >
-                ×
+                <span aria-hidden="true">×</span> Remove
               </motion.button>
             </motion.div>
           )}

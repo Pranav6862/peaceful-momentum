@@ -147,11 +147,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
   const bg = darkMode ? 'bg-[#14141e] border-[#2e2e3e]' : 'bg-white/95 border-rose-100';
   const textPrimary = darkMode ? 'text-rose-50/90' : 'text-slate-700';
-  const textMuted = darkMode ? 'text-slate-400' : 'text-slate-500';
+  const textMuted = darkMode ? 'text-slate-300' : 'text-slate-600';
   const inputBg = darkMode ? 'bg-[#1e1e2e] border-[#3a3a4e] text-rose-100' : 'bg-white border-stone-200 text-slate-700';
   const divider = darkMode ? 'border-[#494550]' : 'border-[#d8d0cb]';
-  const sectionHeading = darkMode ? 'text-[#d9c5b9]' : 'text-[#786458]';
+  const sectionHeading = darkMode ? 'text-[#f1dfe4]' : 'text-[#59484d]';
   const sectionCard = `rounded-2xl border p-4 ${darkMode ? 'bg-[#1b1b27] border-[#373541]' : 'bg-[#fcfaf8] border-[#eee7e1]'}`;
+  const buttonBase = 'inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]';
+  const roseButton = darkMode ? 'border-[#63505d] bg-[#302531] text-rose-50 hover:bg-[#40303d] active:bg-[#4a3745]' : 'border-[#e2c7ce] bg-[#f9edef] text-[#634b53] hover:bg-[#f3e1e5] active:bg-[#ecd5dc]';
+  const sageButton = darkMode ? 'border-[#718077] bg-[#414b43] text-[#f0f3ed] hover:bg-[#505c52] active:bg-[#5b685d]' : 'border-[#aabbaa] bg-[#e3ebe0] text-[#334e3b] hover:bg-[#d6e2d3] active:bg-[#cddccd]';
 
   const TREE_STAGES = [
     { label: 'Bare branches', desc: 'Just starting out', emoji: '🌿' },
@@ -196,7 +199,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   whileTap={{ scale: 0.9 }}
                   onClick={onClose}
                   aria-label="Close settings"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                  className={`w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     darkMode ? 'hover:bg-[#2a2a3e] text-slate-400' : 'hover:bg-rose-50 text-slate-400'
                   }`}
                 >
@@ -208,7 +211,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-3">
               {/* Tree stage */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Blossom stage</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Blossom stage</h3>
                 <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
                   Choose a stage, or let your tree bloom as you complete tasks today.
                 </p>
@@ -219,14 +222,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       whileTap={{ scale: 0.98 }}
                       onClick={() => onUpdate({ treeStage: i })}
                       aria-pressed={settings.treeStage === i}
-                      className={`w-full min-h-12 flex items-center gap-3 px-3 py-2 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      className={`w-full min-h-12 flex items-center gap-3 px-3 py-2 rounded-xl border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${
                         settings.treeStage === i
                           ? darkMode
                             ? 'bg-[#2a1a2e] border-rose-400/40'
                             : 'bg-rose-50 border-rose-300'
                           : darkMode
-                          ? 'bg-transparent border-[#2e2e3e]'
-                          : 'bg-transparent border-rose-100'
+                          ? 'bg-transparent border-[#49414b] hover:bg-[#29232c]'
+                          : 'bg-transparent border-[#eadde0] hover:bg-[#f8eef0]'
                       }`}
                     >
                       <span className="text-xl" aria-hidden="true">{stage.emoji}</span>
@@ -234,6 +237,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         <p className={`text-[13px] font-medium ${textPrimary}`}>{stage.label}</p>
                         <p className={`text-[12px] ${textMuted}`}>{stage.desc}</p>
                       </div>
+                      {settings.treeStage === i && <span aria-hidden="true" className={`ml-auto text-[14px] ${darkMode ? 'text-rose-200' : 'text-[#956477]'}`}>✓</span>}
                     </motion.button>
                   ))}
                 </div>
@@ -241,7 +245,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* Stats */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Your garden</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Your garden</h3>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { label: 'Active', count: taskCount.active, emoji: '🌱' },
@@ -269,19 +273,20 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* Dark mode */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Appearance</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Appearance</h3>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className={`text-[14px] font-normal ${textPrimary}`}>Dark mode</p>
                     <p className={`text-[12px] ${textMuted}`}>Easier on the eyes</p>
                   </div>
-                  <motion.button
+                  <div className="flex flex-col items-center gap-2 shrink-0 ml-4">
+                  <motion.button type="button"
                     onClick={() => onUpdate({ darkMode: !settings.darkMode })}
                     role="switch"
                     aria-label="Dark mode"
                     aria-checked={settings.darkMode}
-                    className={`w-12 h-6 rounded-full relative transition-colors duration-300 ${
-                      settings.darkMode ? 'bg-rose-400/80' : 'bg-rose-200'
+                    className={`w-12 h-6 rounded-full relative transition-colors duration-300 before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${
+                      settings.darkMode ? 'bg-rose-400/80' : 'bg-slate-400'
                     }`}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -291,31 +296,36 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   </motion.button>
+                  <span aria-hidden="true" className={`text-[12px] font-medium ${textMuted}`}>{settings.darkMode ? 'On' : 'Off'}</span>
+                  </div>
                 </div>
               </div>
 
               {/* Gentle feedback is optional and separate from ambient sound. */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Sound</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Sound</h3>
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className={`text-[14px] ${textPrimary}`}>Gentle clicks</p>
                     <p className={`text-[12px] leading-relaxed ${textMuted}`}>Quiet feedback for buttons, with a special sound for completing a task</p>
                   </div>
+                  <div className="flex flex-col items-center gap-2 shrink-0">
                   <motion.button type="button" role="switch" aria-label="Gentle clicks" aria-checked={!!settings.clickSounds}
                     onClick={() => onUpdate({ clickSounds: !settings.clickSounds })}
-                    className={`w-12 h-6 flex-shrink-0 rounded-full relative transition-colors duration-300 ${settings.clickSounds ? 'bg-rose-400/80' : 'bg-rose-200'}`}
+                    className={`w-12 h-6 flex-shrink-0 rounded-full relative transition-colors duration-300 before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${settings.clickSounds ? 'bg-rose-400/80' : 'bg-slate-400'}`}
                     whileTap={{ scale: 0.95 }}>
                     <motion.div className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-sm"
                       animate={{ left: settings.clickSounds ? '26px' : '2px' }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
                   </motion.button>
+                  <span aria-hidden="true" className={`text-[12px] font-medium ${textMuted}`}>{settings.clickSounds ? 'On' : 'Off'}</span>
+                  </div>
                 </div>
 
               </div>
 
               {/* Daily reset time */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Daily ritual</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Daily ritual</h3>
                 <div>
                   <p className={`text-[14px] font-normal mb-1 ${textPrimary}`}>Check-in time</p>
                   <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
@@ -332,14 +342,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
               {/* A simple guide to saving Petals to your device. */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Install Petals</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Install Petals</h3>
                 {installed ? (
                   <p className={`text-[13px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
                 ) : (
                   <>
                     {installPrompt && (
                       <button type="button" onClick={() => void installPetals()}
-                        className={`min-h-11 mt-3 px-4 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#3a3a4e] bg-[#1e1e2e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 bg-rose-50/60 text-slate-700 hover:bg-rose-100/70'}`}>
+                        className={`${buttonBase} mt-3 ${roseButton}`}>
                         Install Petals
                       </button>
                     )}
@@ -370,11 +380,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </p>
                 <div className="flex flex-wrap gap-2 mt-4">
                   <button type="button" onClick={downloadBackup}
-                    className={`min-h-11 px-4 py-2 rounded-xl border text-[13px] font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#718077] bg-[#414b43] text-[#f0f3ed] hover:bg-[#505c52]' : 'border-[#aabbaa] bg-[#e3ebe0] text-[#334e3b] hover:bg-[#d6e2d3]'}`}>
+                    className={`${buttonBase} ${sageButton}`}>
                     ↓ Save a backup
                   </button>
                   <button type="button" onClick={() => fileInput.current?.click()}
-                    className={`min-h-11 px-4 py-2 rounded-xl border text-[13px] font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#718077] bg-[#414b43] text-[#f0f3ed] hover:bg-[#505c52]' : 'border-[#aabbaa] bg-[#e3ebe0] text-[#334e3b] hover:bg-[#d6e2d3]'}`}>
+                    className={`${buttonBase} ${sageButton}`}>
                     ↑ Restore a backup
                   </button>
                   <input ref={fileInput} type="file" accept=".json,application/json" onChange={chooseBackup} className="hidden" />
@@ -385,8 +395,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       Restore {pendingBackup.tasks.length} {pendingBackup.tasks.length === 1 ? 'task' : 'tasks'} and settings? This replaces everything currently on this device. Save a backup first if you want to keep it.
                     </p>
                     <div className="flex gap-3 mt-3">
-                      <button type="button" onClick={restore} className={`min-h-10 px-3 rounded-lg border text-[12px] font-medium ${darkMode ? 'bg-stone-200 border-stone-300 text-stone-900' : 'bg-stone-700 border-stone-700 text-white'}`}>Restore backup</button>
-                      <button type="button" onClick={() => setPendingBackup(null)} className={`min-h-10 px-3 rounded-lg border text-[12px] font-medium ${darkMode ? 'border-stone-500 text-stone-200' : 'border-stone-400 bg-white text-stone-700'}`}>Cancel</button>
+                      <button type="button" onClick={restore} className={`min-h-11 px-4 rounded-xl border text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'bg-stone-200 border-stone-300 text-stone-900' : 'bg-stone-700 border-stone-700 text-white'}`}>Restore backup</button>
+                      <button type="button" onClick={() => setPendingBackup(null)} className={`min-h-11 px-4 rounded-xl border text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-stone-500 text-stone-200' : 'border-stone-400 bg-white text-stone-700'}`}>Cancel</button>
                     </div>
                   </div>
                 )}
@@ -395,10 +405,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* Sharing is entirely optional and only starts on request. */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Share Petals</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Share Petals</h3>
                 <p className={`text-[13px] leading-relaxed ${textMuted}`}>Know someone who might enjoy Petals?</p>
                 <button type="button" onClick={() => void sharePetals()}
-                  className={`min-h-11 mt-3 px-4 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#3a3a4e] bg-[#1e1e2e] text-rose-100 hover:bg-[#2a2a3e]' : 'border-rose-200 bg-rose-50/60 text-slate-700 hover:bg-rose-100/70'}`}>
+                  className={`${buttonBase} mt-3 ${roseButton}`}>
                   Share Petals
                 </button>
                 {shareMessage && <p role="status" className={`text-[12px] leading-relaxed mt-2 ${textMuted}`}>{shareMessage}</p>}
@@ -407,23 +417,23 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* A quiet, optional way to support the maker */}
               <div className={sectionCard}>
-                <p className={`text-[11px] font-semibold uppercase tracking-widest mb-3 ${sectionHeading}`}>Support Petals</p>
+                <h3 className={`text-[15px] font-medium leading-snug mb-3 ${sectionHeading}`}>Support Petals</h3>
                 <p className={`text-[13px] leading-relaxed ${textMuted}`}>
                   If Petals brings a little calm to your day, you can help it keep growing.
                 </p>
                 {supportUrl ? (
                   <>
                     <a href={supportUrl} target="_blank" rel="noopener noreferrer"
-                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border shadow-sm text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
-                      Support me ↗
+                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
+                      Support me ☺️
                     </a>
                     <p className={`text-[12px] leading-relaxed mt-2 ${textMuted}`}>Opens the payment provider in a new tab.</p>
                   </>
                 ) : (
                   <div>
                     <button type="button" disabled
-                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border shadow-sm text-[13px] font-medium cursor-not-allowed ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-300' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#62594d]'}`}>
-                      Support me ↗
+                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[13px] font-medium cursor-not-allowed ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-300' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#62594d]'}`}>
+                      Support me ☺️
                     </button>
                     <p className={`text-[12px] mt-2 ${textMuted}`}>Support link coming soon.</p>
                   </div>
