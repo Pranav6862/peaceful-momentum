@@ -3,7 +3,35 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AppSettings, Task } from '../types';
 import { createBackup, parseBackup, type PetalsBackup } from '../utils/backup';
 import { getSupportUrl } from '../utils/support';
-import { readCheckInTime, writeCheckInTime } from '../utils/checkInTime';
+import { clampTimePart, readCheckInTime, writeCheckInTime } from '../utils/checkInTime';
+
+function TimePartInput({ label, value, min, max, inputBg, textMuted, onCommit }: {
+  label: string; value: number; min: number; max: number; inputBg: string; textMuted: string;
+  onCommit: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(() => String(value).padStart(2, '0'));
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setDraft(String(value).padStart(2, '0'));
+  }, [value]);
+  const commit = () => {
+    focused.current = false;
+    const number = clampTimePart(draft, min, max, value);
+    setDraft(String(number).padStart(2, '0'));
+    onCommit(number);
+  };
+  return (
+    <label className={`block text-[16px] ${textMuted}`}>
+      {label}
+      <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} value={draft}
+        aria-label={`Check-in ${label.toLowerCase()}`}
+        onFocus={(event) => { focused.current = true; event.currentTarget.select(); }}
+        onChange={(event) => setDraft(event.target.value.replace(/[^0-9]/g, ''))}
+        onBlur={commit} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+        className={`block w-[68px] min-h-11 mt-1 rounded-xl px-2 text-center text-[16px] border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${inputBg}`} />
+    </label>
+  );
+}
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -38,6 +66,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     onUpdate({ dailyResetTime: writeCheckInTime(next.hour, next.minute, next.period) });
   };
   const fileInput = useRef<HTMLInputElement>(null);
+  const installSection = useRef<HTMLDivElement>(null);
+  const installDetails = useRef<HTMLDetailsElement>(null);
+  const showInstallSteps = () => {
+    if (installDetails.current) installDetails.current.open = true;
+    installSection.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    (installDetails.current?.querySelector('summary') ?? installSection.current)?.focus({ preventScroll: true });
+  };
   const [pendingBackup, setPendingBackup] = useState<PetalsBackup | null>(null);
   const [backupMessage, setBackupMessage] = useState('');
   const [shareMessage, setShareMessage] = useState('');
@@ -158,7 +193,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const divider = darkMode ? 'border-[#494550]' : 'border-[#d8d0cb]';
   const sectionHeading = darkMode ? 'text-[#f1dfe4]' : 'text-[#59484d]';
   const sectionCard = `rounded-2xl border p-4 ${darkMode ? 'bg-[#1b1b27] border-[#373541]' : 'bg-[#fcfaf8] border-[#eee7e1]'}`;
-  const buttonBase = "inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-[16px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]";
+  const buttonBase = "inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-[17px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]";
   const roseButton = darkMode ? 'border-[#63505d] bg-[#302531] text-rose-50 hover:bg-[#40303d] active:bg-[#4a3745]' : 'border-[#e2c7ce] bg-[#f9edef] text-[#634b53] hover:bg-[#f3e1e5] active:bg-[#ecd5dc]';
   const sageButton = darkMode ? 'border-[#718077] bg-[#414b43] text-[#f0f3ed] hover:bg-[#505c52] active:bg-[#5b685d]' : 'border-[#aabbaa] bg-[#e3ebe0] text-[#334e3b] hover:bg-[#d6e2d3] active:bg-[#cddccd]';
 
@@ -183,7 +218,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           />
 
           <motion.div
-            className={`fixed left-0 top-0 bottom-0 z-50 w-full max-w-sm border-r ${bg} shadow-2xl flex flex-col`}
+            className={`fixed left-0 top-0 bottom-0 z-50 w-full max-w-sm border-r ${bg} shadow-2xl flex flex-col [font-family:'Crimson_Pro',serif]`}
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
@@ -194,15 +229,20 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h2
-                    className={`text-[24px] font-light leading-tight ${textPrimary}`}
+                    className={`text-[26px] font-light leading-tight ${textPrimary}`}
                     style={{ fontFamily: 'Crimson Pro, serif' }}
                   >
                     Settings
                   </h2>
-                  <p className={`text-[13px] mt-1 ${textMuted}`}>Gentle customization</p>
-                  <a href="/about.html" className={`inline-flex min-h-11 items-center text-[13px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
-                    About Petals
-                  </a>
+                  <p className={`text-[16px] mt-1 ${textMuted}`}>Gentle customization</p>
+                  <div className="flex flex-wrap items-center gap-x-4">
+                    <a href="/about.html" className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
+                      About Petals
+                    </a>
+                    <button type="button" onClick={showInstallSteps} className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
+                      Install steps
+                    </button>
+                  </div>
                 </div>
                 <motion.button
                   whileTap={{ scale: 0.9 }}
@@ -220,8 +260,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-3">
               {/* Tree stage */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Blossom stage</h3>
-                <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Blossom stage</h3>
+                <p className={`text-[16px] leading-relaxed mb-3 ${textMuted}`}>
                   Choose a stage, or let your tree bloom as you complete tasks today.
                 </p>
                 <div className="space-y-2">
@@ -243,10 +283,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     >
                       <span className="text-xl" aria-hidden="true">{stage.emoji}</span>
                       <div>
-                        <p className={`text-[16px] font-normal leading-snug [font-family:'Crimson_Pro',serif] ${textPrimary}`}>{stage.label}</p>
-                        <p className={`text-[12px] ${textMuted}`}>{stage.desc}</p>
+                        <p className={`text-[17px] font-normal leading-snug [font-family:'Crimson_Pro',serif] ${textPrimary}`}>{stage.label}</p>
+                        <p className={`text-[16px] ${textMuted}`}>{stage.desc}</p>
                       </div>
-                      {settings.treeStage === i && <span aria-hidden="true" className={`ml-auto text-[14px] ${darkMode ? 'text-rose-200' : 'text-[#956477]'}`}>✓</span>}
+                      {settings.treeStage === i && <span aria-hidden="true" className={`ml-auto text-[16px] ${darkMode ? 'text-rose-200' : 'text-[#956477]'}`}>✓</span>}
                     </motion.button>
                   ))}
                 </div>
@@ -254,7 +294,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* Stats */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Your garden</h3>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Your garden</h3>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { label: 'Active', count: taskCount.active, emoji: '🌱' },
@@ -269,24 +309,24 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     >
                       <div className="text-xl mb-1">{stat.emoji}</div>
                       <div className={`text-[18px] font-light ${textPrimary}`}>{stat.count}</div>
-                      <div className={`text-[11px] ${textMuted}`}>{stat.label}</div>
+                      <div className={`text-[16px] ${textMuted}`}>{stat.label}</div>
                     </div>
                   ))}
                 </div>
                 <div className={`mt-2 rounded-xl p-3 text-center ${darkMode ? 'bg-[#1e1e2e]' : 'bg-rose-50/60'}`}>
                   <div className="text-xl mb-1">🌸</div>
                   <div className={`text-[18px] font-light ${textPrimary}`}>{settings.momentumDays}</div>
-                  <div className={`text-[11px] ${textMuted}`}>days of gentle momentum</div>
+                  <div className={`text-[16px] ${textMuted}`}>days of gentle momentum</div>
                 </div>
               </div>
 
               {/* Dark mode */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Appearance</h3>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Appearance</h3>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`text-[16px] font-normal [font-family:'Crimson_Pro',serif] ${textPrimary}`}>Dark mode</p>
-                    <p className={`text-[12px] ${textMuted}`}>Easier on the eyes</p>
+                    <p className={`text-[17px] font-normal [font-family:'Crimson_Pro',serif] ${textPrimary}`}>Dark mode</p>
+                    <p className={`text-[16px] ${textMuted}`}>Easier on the eyes</p>
                   </div>
                   <div className="flex flex-col items-center gap-2 shrink-0 ml-4">
                   <motion.button type="button"
@@ -294,39 +334,49 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     role="switch"
                     aria-label="Dark mode"
                     aria-checked={settings.darkMode}
-                    className={`w-12 h-6 rounded-full relative transition-colors duration-300 before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${
-                      settings.darkMode ? 'bg-rose-400/80' : 'bg-slate-400'
-                    }`}
+                    className={`petal-switch ${darkMode ? 'petal-switch-dark' : ''} w-[52px] h-7 rounded-full relative before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]`}
                     whileTap={{ scale: 0.95 }}
                   >
                     <motion.div
-                      className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-sm"
+                      className="petal-switch-thumb absolute top-0.5 w-6 h-6 rounded-full"
                       animate={{ left: settings.darkMode ? '26px' : '2px' }}
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   </motion.button>
-                  <span aria-hidden="true" className={`text-[12px] font-medium ${textMuted}`}>{settings.darkMode ? 'On' : 'Off'}</span>
+                  <span aria-hidden="true" className={`text-[16px] font-medium ${textMuted}`}>{settings.darkMode ? 'On' : 'Off'}</span>
+                  </div>
+                </div>
+                <div className={`flex items-center justify-between gap-4 mt-4 pt-4 border-t ${divider}`}>
+                  <p className={`text-[17px] font-normal ${textPrimary}`}>Bigger text</p>
+                  <div className="flex flex-col items-center gap-2 shrink-0">
+                    <motion.button type="button" role="switch" aria-label="Bigger text" aria-checked={!!settings.biggerText}
+                      onClick={() => onUpdate({ biggerText: !settings.biggerText })}
+                      className={`petal-switch ${darkMode ? 'petal-switch-dark' : ''} w-[52px] h-7 rounded-full relative before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]`}
+                      whileTap={{ scale: 0.95 }}>
+                      <motion.div className="petal-switch-thumb absolute top-0.5 w-6 h-6 rounded-full"
+                        animate={{ left: settings.biggerText ? '26px' : '2px' }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
+                    </motion.button>
+                    <span aria-hidden="true" className={`text-[16px] font-medium ${textMuted}`}>{settings.biggerText ? 'On' : 'Off'}</span>
                   </div>
                 </div>
               </div>
 
               {/* Gentle feedback is optional and separate from ambient sound. */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Sound</h3>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Sound</h3>
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className={`text-[16px] font-normal [font-family:'Crimson_Pro',serif] ${textPrimary}`}>Gentle clicks</p>
-                    <p className={`text-[12px] leading-relaxed ${textMuted}`}>Quiet feedback for buttons, with a special sound for completing a task</p>
+                    <p className={`text-[17px] font-normal [font-family:'Crimson_Pro',serif] ${textPrimary}`}>Gentle clicks</p>
                   </div>
                   <div className="flex flex-col items-center gap-2 shrink-0">
                   <motion.button type="button" role="switch" aria-label="Gentle clicks" aria-checked={!!settings.clickSounds}
                     onClick={() => onUpdate({ clickSounds: !settings.clickSounds })}
-                    className={`w-12 h-6 flex-shrink-0 rounded-full relative transition-colors duration-300 before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${settings.clickSounds ? 'bg-rose-400/80' : 'bg-slate-400'}`}
+                    className={`petal-switch ${darkMode ? 'petal-switch-dark' : ''} w-[52px] h-7 rounded-full relative before:content-[''] before:absolute before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]`}
                     whileTap={{ scale: 0.95 }}>
-                    <motion.div className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-sm"
+                    <motion.div className="petal-switch-thumb absolute top-0.5 w-6 h-6 rounded-full"
                       animate={{ left: settings.clickSounds ? '26px' : '2px' }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
                   </motion.button>
-                  <span aria-hidden="true" className={`text-[12px] font-medium ${textMuted}`}>{settings.clickSounds ? 'On' : 'Off'}</span>
+                  <span aria-hidden="true" className={`text-[16px] font-medium ${textMuted}`}>{settings.clickSounds ? 'On' : 'Off'}</span>
                   </div>
                 </div>
 
@@ -334,35 +384,25 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
               {/* Daily reset time */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Daily ritual</h3>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Daily ritual</h3>
                 <div>
-                  <p className={`text-[16px] font-normal mb-1 [font-family:'Crimson_Pro',serif] ${textPrimary}`}>Check-in time</p>
-                  <p className={`text-[13px] leading-relaxed mb-3 ${textMuted}`}>
+                  <p className={`text-[17px] font-normal mb-1 [font-family:'Crimson_Pro',serif] ${textPrimary}`}>Check-in time</p>
+                  <p className={`text-[16px] leading-relaxed mb-3 ${textMuted}`}>
                     When to gently review unfinished tasks
                   </p>
                   <div role="group" aria-label="Check-in time" className={`rounded-xl border p-3 ${darkMode ? 'bg-[#24232e] border-[#403b48]' : 'bg-[#f7f4f2] border-[#e9e1df]'}`}>
                     <div className="flex flex-wrap items-end gap-3">
                       <div className="flex items-end gap-2">
-                        <label className={`block text-[12px] ${textMuted}`}>Hour
-                          <select aria-label="Check-in hour" value={checkIn.hour} onChange={(event) => updateCheckIn({ hour: Number(event.target.value) })}
-                            className={`block w-[68px] min-h-11 mt-1 rounded-xl px-2 text-[15px] border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${inputBg}`}>
-                            {Array.from({ length: 12 }, (_, index) => index + 1).map((hour) => <option key={hour} value={hour}>{String(hour).padStart(2, '0')}</option>)}
-                          </select>
-                        </label>
+                        <TimePartInput label="Hour" value={checkIn.hour} min={1} max={12} inputBg={inputBg} textMuted={textMuted} onCommit={(hour) => updateCheckIn({ hour })} />
                         <span aria-hidden="true" className={`pb-2 text-[18px] ${textMuted}`}>:</span>
-                        <label className={`block text-[12px] ${textMuted}`}>Minute
-                          <select aria-label="Check-in minute" value={checkIn.minute} onChange={(event) => updateCheckIn({ minute: Number(event.target.value) })}
-                            className={`block w-[68px] min-h-11 mt-1 rounded-xl px-2 text-[15px] border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${inputBg}`}>
-                            {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={minute}>{String(minute).padStart(2, '0')}</option>)}
-                          </select>
-                        </label>
+                        <TimePartInput label="Minute" value={checkIn.minute} min={0} max={59} inputBg={inputBg} textMuted={textMuted} onCommit={(minute) => updateCheckIn({ minute })} />
                       </div>
                       <fieldset className="min-w-0">
-                        <legend className={`text-[12px] ${textMuted}`}>Time of day</legend>
+                        <legend className={`text-[16px] ${textMuted}`}>Time of day</legend>
                         <div className={`flex mt-1 rounded-xl border p-0.5 ${darkMode ? 'bg-[#1e1e2e] border-[#3a3a4e]' : 'bg-white border-stone-200'}`}>
                           {(['AM', 'PM'] as const).map((period) => (
                             <button key={period} type="button" aria-pressed={checkIn.period === period} onClick={() => updateCheckIn({ period })}
-                              className={`min-w-11 min-h-10 rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${checkIn.period === period ? darkMode ? 'bg-[#57434f] text-rose-50' : 'bg-[#eadcde] text-[#57454d]' : darkMode ? 'text-slate-300 hover:bg-[#302b37]' : 'text-slate-600 hover:bg-stone-100'}`}>
+                              className={`min-w-11 min-h-10 rounded-lg text-[16px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${checkIn.period === period ? darkMode ? 'bg-[#57434f] text-rose-50' : 'bg-[#eadcde] text-[#57454d]' : darkMode ? 'text-slate-300 hover:bg-[#302b37]' : 'text-slate-600 hover:bg-stone-100'}`}>
                               {period}
                             </button>
                           ))}
@@ -373,41 +413,44 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
               </div>
               {/* A simple guide to saving Petals to your device. */}
-              <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Install Petals</h3>
+              <div ref={installSection} tabIndex={-1} className={`${sectionCard} scroll-mt-3`}>
                 {installed ? (
-                  <p className={`text-[13px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
-                ) : (
                   <>
-                    {installPrompt && (
-                      <button type="button" onClick={() => void installPetals()}
-                        className={`${buttonBase} mt-3 ${roseButton}`}>
-                        Install Petals
-                      </button>
-                    )}
-                    <details className={`text-[13px] leading-relaxed ${installPrompt ? 'mt-2' : ''} ${textMuted}`}>
-                      <summary className={`cursor-pointer min-h-11 flex items-center gap-2 w-fit focus-visible:outline-2 focus-visible:outline-offset-2 ${textPrimary}`}>How to install <span aria-hidden="true">⌄</span></summary>
-                      <div className="space-y-2 pb-1">
-                        <p><span className={`font-medium ${textPrimary}`}>iPhone / iPad:</span> In Safari, tap Share → Add to Home Screen.</p>
-                        <p><span className={`font-medium ${textPrimary}`}>Android:</span> Browser menu → Install app or Add to Home screen.</p>
-                        <p><span className={`font-medium ${textPrimary}`}>Computer:</span> Use Install in your browser, or File → Add to Dock in Safari on Mac.</p>
-                        <p className="text-[12px]">Tasks may not appear automatically in the installed app. Use a backup to move them if needed.</p>
-                      </div>
-                    </details>
+                    <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Install Petals</h3>
+                    <p className={`text-[16px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
                   </>
+                ) : (
+                  <details ref={installDetails} className={`group text-[16px] leading-relaxed ${textMuted}`}>
+                    <summary className={`cursor-pointer min-h-11 flex items-center gap-2 w-fit list-none focus-visible:outline-2 focus-visible:outline-offset-2 ${sectionHeading}`}>
+                      <span className="text-[19px] font-normal leading-snug [font-family:'Crimson_Pro',serif]">Install Petals</span>
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0 group-open:rotate-180"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </summary>
+                    <div className="space-y-2 pb-1">
+                      {installPrompt && (
+                        <button type="button" onClick={() => void installPetals()} className={`${buttonBase} mb-2 ${roseButton}`}>
+                          Install Petals
+                        </button>
+                      )}
+                        <p><span className={`font-medium ${textPrimary}`}>Mac (Safari):</span> Choose <strong className={`font-semibold ${textPrimary}`}>File → Add to Dock</strong>.</p>
+                        <p><span className={`font-medium ${textPrimary}`}>Windows:</span> In Chrome or Edge, use <strong className={`font-semibold ${textPrimary}`}>Install</strong> in the address bar or browser menu.</p>
+                        <p><span className={`font-medium ${textPrimary}`}>iPhone / iPad:</span> In Safari, tap <strong className={`font-semibold ${textPrimary}`}>Share → Add to Home Screen</strong>.</p>
+                        <p><span className={`font-medium ${textPrimary}`}>Android:</span> <strong className={`font-semibold ${textPrimary}`}>Browser menu → Install app</strong> or <strong className={`font-semibold ${textPrimary}`}>Add to Home screen</strong>.</p>
+                        <p className="text-[16px]">Tasks may not appear automatically in the installed app. Use a backup to move them if needed.</p>
+                    </div>
+                  </details>
                 )}
-                {installMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{installMessage}</p>}
+                {installMessage && <p role="status" className={`text-[16px] leading-relaxed mt-3 ${textMuted}`}>{installMessage}</p>}
               </div>
 
               {/* A small, private backup for your garden */}
               <div className={`rounded-2xl border p-4 ${darkMode ? 'bg-[#252729] border-[#484b49]' : 'bg-[#F7F4EE] border-[#d9d2c7]'}`}>
-                <h3 className={`text-[19px] font-normal leading-snug [font-family:'Crimson_Pro',serif] ${darkMode ? 'text-stone-100' : 'text-stone-800'}`}>
+                <h3 className={`text-[21px] font-normal leading-snug [font-family:'Crimson_Pro',serif] ${darkMode ? 'text-stone-100' : 'text-stone-800'}`}>
                   🌱 Keep your garden safe
                 </h3>
-                <p className={`text-[13px] leading-relaxed mt-2 ${darkMode ? 'text-stone-300' : 'text-stone-600'}`}>
+                <p className={`text-[16px] leading-relaxed mt-2 ${darkMode ? 'text-stone-300' : 'text-stone-600'}`}>
                   <span className={`font-medium ${darkMode ? 'text-stone-100' : 'text-stone-800'}`}>Your tasks stay on this device.</span> Clearing browser data can remove them.
                 </p>
-                <p className={`text-[13px] leading-relaxed mt-2 ${darkMode ? 'text-stone-300' : 'text-stone-600'}`}>
+                <p className={`text-[16px] leading-relaxed mt-2 ${darkMode ? 'text-stone-300' : 'text-stone-600'}`}>
                   Save a backup to keep your tasks and settings safe or move them to another device. Keep the file private.
                 </p>
                 <div className="flex flex-wrap gap-2 mt-4">
@@ -423,51 +466,56 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
                 {pendingBackup && (
                   <div className={`mt-3 rounded-xl p-3 ${darkMode ? 'bg-[#303230]' : 'bg-white/70'}`}>
-                    <p className={`text-[12px] leading-relaxed ${textPrimary}`}>
+                    <p className={`text-[16px] leading-relaxed ${textPrimary}`}>
                       Restore {pendingBackup.tasks.length} {pendingBackup.tasks.length === 1 ? 'task' : 'tasks'} and settings? This replaces everything currently on this device. Save a backup first if you want to keep it.
                     </p>
                     <div className="flex gap-3 mt-3">
-                      <button type="button" onClick={restore} className={`min-h-11 px-4 rounded-xl border text-[16px] font-normal [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'bg-stone-200 border-stone-300 text-stone-900' : 'bg-stone-700 border-stone-700 text-white'}`}>Restore backup</button>
-                      <button type="button" onClick={() => setPendingBackup(null)} className={`min-h-11 px-4 rounded-xl border text-[16px] font-normal [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-stone-500 text-stone-200' : 'border-stone-400 bg-white text-stone-700'}`}>Cancel</button>
+                      <button type="button" onClick={restore} className={`min-h-11 px-4 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'bg-stone-200 border-stone-300 text-stone-900' : 'bg-stone-700 border-stone-700 text-white'}`}>Restore backup</button>
+                      <button type="button" onClick={() => setPendingBackup(null)} className={`min-h-11 px-4 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-stone-500 text-stone-200' : 'border-stone-400 bg-white text-stone-700'}`}>Cancel</button>
                     </div>
                   </div>
                 )}
-                {backupMessage && <p role="status" className={`text-[12px] leading-relaxed mt-3 ${textMuted}`}>{backupMessage}</p>}
+                {backupMessage && <p role="status" className={`text-[16px] leading-relaxed mt-3 ${textMuted}`}>{backupMessage}</p>}
               </div>
 
               {/* Sharing is entirely optional and only starts on request. */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Share Petals</h3>
-                <p className={`text-[13px] leading-relaxed ${textMuted}`}>Know someone who might enjoy Petals?</p>
-                <button type="button" onClick={() => void sharePetals()}
-                  className={`${buttonBase} mt-3 ${roseButton}`}>
-                  Share Petals
-                </button>
-                {shareMessage && <p role="status" className={`text-[12px] leading-relaxed mt-2 ${textMuted}`}>{shareMessage}</p>}
-                {showShareLink && <input aria-label="Petals link to share" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} onClick={(event) => event.currentTarget.select()} className={`w-full min-w-0 min-h-11 mt-2 rounded-xl border px-3 text-[13px] ${inputBg}`} />}
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Share & feedback</h3>
+                <p className={`text-[16px] leading-relaxed ${textMuted}`}>Know someone who might enjoy Petals?</p>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <button type="button" onClick={() => void sharePetals()} className={`${buttonBase} ${roseButton}`}>
+                    Share Petals
+                  </button>
+                  <a href="https://tally.so/r/RWPkZJ" target="_blank" rel="noopener noreferrer" className={`${buttonBase} ${roseButton}`}>
+                    Share feedback
+                  </a>
+                </div>
+                <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Opens the feedback form in a new tab.</p>
+                {shareMessage && <p role="status" className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>{shareMessage}</p>}
+                {showShareLink && <input aria-label="Petals link to share" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} onClick={(event) => event.currentTarget.select()} className={`w-full min-w-0 min-h-11 mt-2 rounded-xl border px-3 text-[16px] ${inputBg}`} />}
               </div>
 
               {/* A quiet, optional way to support the maker */}
               <div className={sectionCard}>
-                <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Support Petals</h3>
-                <p className={`text-[13px] leading-relaxed ${textMuted}`}>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Support Petals</h3>
+                <p className={`text-[16px] leading-relaxed ${textMuted}`}>
                   If Petals brings a little calm to your day, you can help it keep growing.
                 </p>
                 {supportUrl ? (
                   <>
                     <a href={supportUrl} target="_blank" rel="noopener noreferrer"
-                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[16px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
+                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
                       Support me ☺️
                     </a>
-                    <p className={`text-[12px] leading-relaxed mt-2 ${textMuted}`}>Opens the payment provider in a new tab.</p>
+                    <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Opens the payment provider in a new tab.</p>
                   </>
                 ) : (
                   <div>
                     <button type="button" disabled
-                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[16px] font-normal [font-family:'Crimson_Pro',serif] cursor-not-allowed ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-300' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#62594d]'}`}>
+                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] cursor-not-allowed ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-300' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#62594d]'}`}>
                       Support me ☺️
                     </button>
-                    <p className={`text-[12px] mt-2 ${textMuted}`}>Support link coming soon.</p>
+                    <p className={`text-[16px] mt-2 ${textMuted}`}>Support link coming soon.</p>
                   </div>
                 )}
               </div>

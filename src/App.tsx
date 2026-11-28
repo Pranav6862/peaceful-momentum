@@ -28,6 +28,7 @@ import { QuietSoundscape, useQuietSoundscape } from './components/QuietSoundscap
 
 const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
+  biggerText: false,
   clickSounds: false,
   dailyResetTime: '08:00',
   lastResetDate: null,
@@ -402,7 +403,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-500 ${appBg}`}
+      className={`min-h-screen transition-colors duration-500 ${settings.biggerText ? 'bigger-text' : ''} ${appBg}`}
       style={{ fontFamily: 'Inter, sans-serif' }}
     >
       {/* Floating petals from task completion */}

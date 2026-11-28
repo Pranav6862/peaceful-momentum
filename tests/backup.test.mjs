@@ -47,3 +47,10 @@ test('a failed second write restores the previous data', () => {
   assert.equal(storage.getItem('petals-tasks'), 'old tasks');
   assert.equal(storage.getItem('petals-settings'), 'old settings');
 });
+
+test('bigger text preference survives backup and validates its type', () => {
+  const withPreference = { ...settings, biggerText: true };
+  const backup = createBackup([task], withPreference);
+  assert.equal(parseBackup(JSON.stringify(backup)).settings.biggerText, true);
+  assert.throws(() => parseBackup(JSON.stringify({ ...backup, settings: { ...withPreference, biggerText: 'yes' } })));
+});

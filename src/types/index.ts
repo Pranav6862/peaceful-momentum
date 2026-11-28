@@ -30,6 +30,7 @@ export interface Task {
 
 export interface AppSettings {
   darkMode: boolean;
+  biggerText?: boolean; // optional for settings and backups from earlier versions
   clickSounds?: boolean; // optional for backups from earlier versions
   clickVolume?: number; // 0–100
   dailyResetTime: string; // "HH:MM" format
