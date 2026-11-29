@@ -295,7 +295,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 <span aria-hidden="true">📁</span> Archive
               </motion.button>
               <motion.button
-                type="button" aria-label="Remove task to forgotten drawer"
+                type="button" aria-label="Delete task"
                 whileTap={{ scale: 0.85 }}
                 onClick={handleDelete}
                 className={`min-h-11 px-3 rounded-xl flex items-center justify-center gap-1 text-[13px] transition-colors ${
@@ -303,9 +303,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                     ? 'hover:bg-[#2a2a3e] text-slate-400 hover:text-rose-400'
                     : 'hover:bg-rose-50 text-slate-400 hover:text-rose-400'
                 }`}
-                title="Remove to forgotten drawer"
+                title="Delete task"
               >
-                <span aria-hidden="true">×</span> Remove
+                <span aria-hidden="true">×</span> Delete
               </motion.button>
             </motion.div>
           )}

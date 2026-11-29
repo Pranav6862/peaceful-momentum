@@ -65,7 +65,7 @@ export const ForgottenDrawer: React.FC<ForgottenDrawerProps> = ({
                     Forgotten Drawer
                   </h2>
                   <p className={`text-[12px] mt-0.5 ${textMuted}`}>
-                    Set aside here, not marked as completed
+                    Expired or archived, not marked as completed
                   </p>
                 </div>
                 <motion.button

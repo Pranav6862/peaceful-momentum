@@ -290,8 +290,11 @@ export default function App() {
     setTasks((prev) => prev.map((task) => task.id === id ? { ...task, text: trimmed, priority } : task));
   };
 
+  // Removing a task deletes it outright. It is not archived and does not
+  // reappear in the drawer: only expiry, archiving and the daily reset put
+  // tasks aside.
   const handleDelete = (id: string) => {
-    setTasks((prev) => prev.map((t) => t.id === id ? moveTaskAside(t, 'forgotten') : t));
+    setTasks((prev) => prev.filter((t) => t.id !== id));
   };
 
   const handleArchive = (id: string) => {
