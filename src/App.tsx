@@ -350,6 +350,12 @@ export default function App() {
     setTasks((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // The drawer shows forgotten AND archived tasks, so clearing it removes both.
+  // Active and completed tasks are never touched.
+  const handleDeleteAllForgotten = () => {
+    setTasks((prev) => prev.filter((t) => t.status !== 'forgotten' && t.status !== 'archived'));
+  };
+
   const restoreBackup = (backup: PetalsBackup) => {
     saveBackup(window.localStorage, backup);
     replaceTasks(backup.tasks);
@@ -863,6 +869,7 @@ export default function App() {
         onClose={() => setShowForgottenDrawer(false)}
         onRestore={handleRestoreFromForgotten}
         onPermanentDelete={handlePermanentDelete}
+        onDeleteAll={handleDeleteAllForgotten}
       />
 
       <SettingsPanel
