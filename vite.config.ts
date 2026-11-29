@@ -10,6 +10,8 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Allow the sandbox preview host for both the dev and preview servers.
+  server: { allowedHosts: ['.e2b.app'] },
   preview: { allowedHosts: ['.e2b.app'] },
   plugins: [react(), tailwindcss(), viteSingleFile()],
   resolve: {
