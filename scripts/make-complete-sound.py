@@ -1,63 +1,72 @@
 """Synthesise the task-completion cue.
 
 Everything here is generated from sine waves, so the result is original work
-with no third-party source. It is a soft two-note bloom: a low note that rings,
-then a quieter fifth above it, both decaying like a struck bell. Nothing
-percussive, nothing bright.
+with no third-party source.
 
-Written as a script rather than hand-tuned binary so the sound can be
-regenerated or adjusted by changing numbers.
+The sound is a warm swell, not a struck bell. What made the previous version
+feel sharp was an instant onset and strong upper harmonics — the two features
+that define a bell. Both are gone here:
+
+  * every note swells in over ~120 ms instead of snapping on
+  * only a fundamental and a quiet octave, nothing at 3x (the ringing part)
+  * the chord is a fifth and a major sixth, which is open rather than resolved
+  * a gentle low pass removes what edge remains
+
+The result breathes in and out rather than being struck.
 """
 
 import array
 import math
-import struct
 import wave
 
-RATE = 22050          # plenty for a cue that lives below 4 kHz
-DURATION = 0.95
-PEAK = 0.88
+RATE = 22050
+DURATION = 1.45
+PEAK = 0.86
 
 
-def bell(freq, start, amp, tau):
-    """One struck tone: fast attack, exponential decay, few harmonics."""
+def voice(freq, start, amp, swell, tau):
+    """One soft note: slow swell, warm decay, only low partials."""
+    # A fundamental and a quiet octave. No 3rd harmonic: that is the partial
+    # that gives bells their metallic ring.
     partials = [
-        # (multiple of the fundamental, relative level, relative decay)
         (1.0, 1.00, 1.00),
-        (2.0, 0.22, 0.62),
-        (3.0, 0.06, 0.42),
+        (2.0, 0.10, 0.70),
     ]
     n_start = int(start * RATE)
     n_total = int(DURATION * RATE)
     for i in range(n_start, n_total):
         t = (i - n_start) / RATE
-        # 6 ms attack so the onset is soft rather than a click
-        attack = min(1.0, t / 0.006) if t < 0.006 else 1.0
-        if t < 0.006:
-            attack = t / 0.006
+        # Smooth swell in, exponential decay out. sin^2 gives a curved rise
+        # with no corner at the top.
+        rise = math.sin(min(1.0, t / swell) * math.pi / 2) ** 2
+        env = math.exp(-t / tau)
         value = 0.0
         for mult, level, decay in partials:
-            env = math.exp(-t / (tau * decay))
-            value += amp * level * attack * env * math.sin(2 * math.pi * freq * mult * t)
+            value += amp * level * rise * (env ** decay) * math.sin(
+                2 * math.pi * freq * mult * t
+            )
         samples[i] += value
 
 
 samples = [0.0] * int(DURATION * RATE)
 
-# F5 then C6 — a fifth apart, so the pair sounds open rather than resolved.
-bell(698.46, 0.00, 1.00, 0.34)   # F5
-bell(1046.50, 0.11, 0.42, 0.30)  # C6, quieter and slightly later
+# A5 and E6: a fifth. Warm and open, sitting above speech so it reads as a
+# small lift rather than a sound effect competing with the room.
+voice(440.00, 0.00, 1.00, swell=0.13, tau=0.55)   # A4, the body
+voice(659.26, 0.07, 0.55, swell=0.16, tau=0.48)   # E5, the lift
+voice(880.00, 0.14, 0.22, swell=0.20, tau=0.40)   # A5, a quiet shimmer
 
-# One-pole low pass to take the edge off the harmonics.
-cutoff_hz = 3200.0
-alpha = (2 * math.pi * cutoff_hz / RATE) / (2 * math.pi * cutoff_hz / RATE + 1)
+# Gentle low pass: 2.2 kHz keeps the warmth and removes the upper edge.
+cutoff_hz = 2200.0
+w = 2 * math.pi * cutoff_hz / RATE
+alpha = w / (w + 1)
 previous = 0.0
 for i, value in enumerate(samples):
     previous += alpha * (value - previous)
     samples[i] = previous
 
-# Fade the tail to silence so the buffer never ends on a step.
-fade = int(0.12 * RATE)
+# Long fade so the tail dissolves instead of stopping.
+fade = int(0.35 * RATE)
 for i in range(fade):
     samples[len(samples) - fade + i] *= 1.0 - (i / fade)
 
@@ -65,6 +74,7 @@ peak = max(abs(s) for s in samples) or 1.0
 samples = [s / peak * PEAK for s in samples]
 
 pcm = array.array('h', (int(max(-1.0, min(1.0, s)) * 32767) for s in samples))
+
 wav_path = 'public/audio/soft-bloom.wav'
 with wave.open(wav_path, 'wb') as out:
     out.setnchannels(1)
@@ -73,7 +83,7 @@ with wave.open(wav_path, 'wb') as out:
     out.writeframes(pcm.tobytes())
 print(f'wrote {wav_path} ({len(pcm.tobytes()) / 1024:.0f} KB)')
 
-# Encode to MP3 so the cue costs about 12 KB rather than 41 KB of offline
+# Encode to MP3 so the cue costs about 12 KB rather than 60 KB of offline
 # cache. Requires `pip install lameenc`; skipped cleanly if unavailable.
 try:
     import lameenc

@@ -73,3 +73,28 @@ test('the completion cue is our own synthesised sound', async () => {
   assert.match(credits, /soft-bloom/);
   assert.match(credits, /Synthesised/);
 });
+
+test('the completion cue swells in rather than being struck', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const script = await readFile('scripts/make-complete-sound.py', 'utf8');
+
+  // A bell is defined by an instant onset plus a strong 3rd harmonic. The cue
+  // was reworked to remove both, so assert the shape stays that way.
+  assert.match(script, /swell/, 'the cue should swell in');
+  // No 3rd harmonic at all: that partial is what gives a bell its ring.
+  // Match the tuple itself rather than its level, which is indented and can
+  // be written 0.06 or 0.6 alike.
+  assert.doesNotMatch(
+    script,
+    /\(\s*3\.0\s*,/,
+    'a 3rd harmonic is what makes a struck bell ring',
+  );
+
+  // The swell must be slow enough to hear as a rise, not a click.
+  const swell = /swell=([0-9.]+)/.exec(script);
+  assert.ok(swell, 'expected a swell time');
+  assert.ok(
+    Number(swell[1]) >= 0.1,
+    `swell of ${swell[1]}s is too fast to sound soft`,
+  );
+});
