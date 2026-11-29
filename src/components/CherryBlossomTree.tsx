@@ -38,6 +38,24 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
   celebrateAll = false,
 }) => {
   const [ambientPetals] = useState(() => generateAmbientPetals(12));
+
+  // "Reduce motion" OR a small screen means calm mode. Continuous SVG path
+  // animation and floating petals are what make phones stutter; on a phone we
+  // draw the tree once and leave it still.
+  const [calmMotion, setCalmMotion] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const small = window.matchMedia('(max-width: 640px)');
+    const update = () => setCalmMotion(reduced.matches || small.matches);
+    update();
+    reduced.addEventListener('change', update);
+    small.addEventListener('change', update);
+    return () => {
+      reduced.removeEventListener('change', update);
+      small.removeEventListener('change', update);
+    };
+  }, []);
   const [celebrationPetals, setCelebrationPetals] = useState<Petal[]>([]);
 
   useEffect(() => {
@@ -79,7 +97,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
     <div className="relative w-full h-full select-none pointer-events-none overflow-hidden">
 
       {/* Ambient floating petals - only stage 2+ */}
-      {stage >= 2 && (
+      {stage >= 2 && !calmMotion && (
         <AnimatePresence>
           {ambientPetals.map((petal) => (
             <motion.div
@@ -168,7 +186,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
         {/* Left main branch group — gentle sway */}
         <motion.g
           style={{ transformOrigin: '60px 90px' }}
-          animate={{ rotate: [-0.4, 0.4] }}
+          animate={calmMotion ? {} : { rotate: [-0.4, 0.4] }}
           transition={{ ...swayTransition, delay: 0 }}
         >
           <motion.path
@@ -176,7 +194,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="3"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 0.6 }}
           />
@@ -185,7 +203,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="1.8"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 1.0 }}
           />
@@ -194,7 +212,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="1.8"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 1.2 }}
           />
@@ -203,7 +221,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
         {/* Right main branch group — gentle sway opposite phase */}
         <motion.g
           style={{ transformOrigin: '60px 80px' }}
-          animate={{ rotate: [0.4, -0.4] }}
+          animate={calmMotion ? {} : { rotate: [0.4, -0.4] }}
           transition={{ ...swayTransition, delay: 1.5 }}
         >
           <motion.path
@@ -211,7 +229,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="3"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 0.8 }}
           />
@@ -220,7 +238,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="1.8"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 1.1 }}
           />
@@ -229,7 +247,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="1.8"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 1.3 }}
           />
@@ -238,7 +256,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
         {/* Center branch — slight independent sway */}
         <motion.g
           style={{ transformOrigin: '60px 70px' }}
-          animate={{ rotate: [-0.3, 0.3] }}
+          animate={calmMotion ? {} : { rotate: [-0.3, 0.3] }}
           transition={{ ...swayTransition, delay: 3 }}
         >
           <motion.path
@@ -246,7 +264,7 @@ export const CherryBlossomTree: React.FC<CherryBlossomTreeProps> = React.memo(({
             stroke={branchColor}
             strokeWidth="1.8"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
+            initial={{ pathLength: calmMotion ? 1 : 0 }}
             animate={{ pathLength: 1 }}
             transition={{ ...branchSpring, delay: 0.9 }}
           />
