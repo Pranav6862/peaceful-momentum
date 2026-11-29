@@ -227,3 +227,30 @@ test('the sitemap does not claim a future modification date', async () => {
     assert.ok(date <= today, `lastmod ${date} is in the future; that is a false signal`);
   }
 });
+
+test('the theme colour is written the same way everywhere', async () => {
+  const page = await readFile('index.html', 'utf8');
+  const manifest = JSON.parse(await readFile('public/site.webmanifest', 'utf8'));
+
+  const meta = /<meta name="theme-color" content="([^"]+)"/.exec(page);
+  assert.ok(meta, 'expected a theme-color tag');
+
+  // Hex is case-insensitive, but two spellings of one colour invite a typo
+  // that does change the colour.
+  assert.equal(meta[1].toLowerCase(), manifest.theme_color.toLowerCase());
+  assert.equal(meta[1], meta[1].toLowerCase(), 'theme-color should be lower case');
+});
+
+test('the Open Graph locale uses the form social sites parse', async () => {
+  const page = await readFile('index.html', 'utf8');
+  const locale = /<meta property="og:locale" content="([^"]+)"/.exec(page);
+
+  assert.ok(locale, 'expected an og:locale tag');
+  // Open Graph expects language_TERRITORY. A bare "en" is not in that form.
+  assert.match(locale[1], /^[a-z]{2}_[A-Z]{2}$/);
+
+  // It must agree with the language the document declares.
+  const lang = /<html lang="([^"]+)"/.exec(page);
+  assert.ok(lang);
+  assert.equal(locale[1].split('_')[0], lang[1]);
+});
