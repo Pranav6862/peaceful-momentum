@@ -70,7 +70,10 @@ test('attribution lives in the repository, not the deployed site', async () => {
   // reading the repo, so it should not be shipped in the public bundle.
   const credits = await read('CREDITS.md');
   assert.match(credits, /CC0/, 'credits must state the licence');
-  assert.match(credits, /freesound\.org/, 'credits must link the source');
+  assert.ok(
+    credits.includes('https://freesound.org/'),
+    'credits must link the source recording',
+  );
 
   await assert.rejects(read('public/audio/CREDITS.md'), 'credits should not ship to the site');
 });
