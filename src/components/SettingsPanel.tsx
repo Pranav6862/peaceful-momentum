@@ -507,17 +507,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   If Petals brings a little calm to your day, you can help it keep growing.
                 </p>
                 {supportLinks.length > 0 ? (
-                  <>
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {supportLinks.map((link) => (
-                        <a key={link.key} href={link.url} target="_blank" rel="noopener noreferrer"
-                          className={`inline-flex items-center justify-center min-h-11 px-5 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
-                          {link.label}
-                        </a>
-                      ))}
-                    </div>
-                    <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Optional, one-time, opens the provider in a new tab. Payments are handled by the provider — Petals never sees your payment details. <a href="/privacy.html" className="underline underline-offset-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]">Privacy</a></p>
-                  </>
+                  <a href={supportLinks[0].url} target="_blank" rel="noopener noreferrer"
+                    className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
+                    Support me ☺️
+                  </a>
                 ) : (
                   <div>
                     <button type="button" disabled
