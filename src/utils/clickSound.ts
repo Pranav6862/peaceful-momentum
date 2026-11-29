@@ -1,42 +1,67 @@
 // Short CC0 interface sounds, credited in public/audio/CREDITS.md.
+// Web Audio avoids starting a separate media player for every tap.
 const urls = { click: '/audio/soft-key-v2.wav', complete: '/audio/dreamy-complete-clear.mp3' } as const;
 type SoundKind = keyof typeof urls;
-const players = new Map<SoundKind, HTMLAudioElement>();
+const files = new Map<SoundKind, Promise<ArrayBuffer>>();
+const buffers = new Map<SoundKind, Promise<AudioBuffer>>();
+const sources = new Set<AudioBufferSourceNode>();
+let context: AudioContext | null = null;
+let generation = 0;
+let latestTap = 0;
 
-function getPlayer(kind: SoundKind): HTMLAudioElement {
-  const existing = players.get(kind);
+function loadFile(kind: SoundKind): Promise<ArrayBuffer> {
+  const existing = files.get(kind);
   if (existing) return existing;
-  const player = new Audio(urls[kind]);
-  player.preload = 'auto';
-  players.set(kind, player);
-  return player;
+  const request = fetch(urls[kind]).then((response) => {
+    if (!response.ok) throw new Error('Could not load sound');
+    return response.arrayBuffer();
+  }).catch((error) => { files.delete(kind); throw error; });
+  files.set(kind, request);
+  return request;
 }
 
 export function preloadGentleClicks(): void {
-  try {
-    for (const kind of ['click', 'complete'] as const) getPlayer(kind).load();
-  } catch {
-    // The sound is optional and may not be supported on every device.
-  }
+  for (const kind of ['click', 'complete'] as const) void loadFile(kind).catch(() => {});
 }
 
 export function stopGentleClicks(): void {
-  for (const player of players.values()) {
-    player.pause();
-    try { player.currentTime = 0; } catch { /* Media may not be loaded yet. */ }
+  generation++;
+  for (const source of sources) {
+    try { source.stop(); } catch { /* Already stopped. */ }
   }
+  sources.clear();
+  const current = context;
+  context = null;
+  buffers.clear();
+  if (current) void current.close().catch(() => {});
 }
 
-export function playGentleClick(kind: SoundKind = 'click'): Promise<boolean> {
+export async function playGentleClick(kind: SoundKind = 'click'): Promise<boolean> {
   try {
-    const player = getPlayer(kind);
-    player.volume = 0.06;
-    // Invoke play directly in the user's click gesture, not after an async
-    // fetch/decode. This is important for browsers with autoplay restrictions.
-    player.pause();
-    try { player.currentTime = 0; } catch { /* Playback can start once loaded. */ }
-    return player.play().then(() => true).catch(() => false);
+    const audio = context ?? (context = new AudioContext());
+    const currentGeneration = generation;
+    const tap = ++latestTap;
+    // Resume synchronously inside the tap before awaiting file loading.
+    const resume = audio.state === 'running' ? Promise.resolve() : audio.resume();
+    let decoding = buffers.get(kind);
+    if (!decoding) {
+      decoding = loadFile(kind).then((bytes) => audio.decodeAudioData(bytes.slice(0)));
+      buffers.set(kind, decoding);
+      void decoding.catch(() => { if (buffers.get(kind) === decoding) buffers.delete(kind); });
+    }
+    const [buffer] = await Promise.all([decoding, resume]);
+    if (generation !== currentGeneration || tap !== latestTap || audio.state !== 'running') return false;
+    const source = audio.createBufferSource();
+    const gain = audio.createGain();
+    source.buffer = buffer;
+    gain.gain.value = 0.06;
+    source.connect(gain);
+    gain.connect(audio.destination);
+    sources.add(source);
+    source.onended = () => { sources.delete(source); source.disconnect(); gain.disconnect(); };
+    source.start();
+    return true;
   } catch {
-    return Promise.resolve(false);
+    return false;
   }
 }

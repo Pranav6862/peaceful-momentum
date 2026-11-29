@@ -1,5 +1,5 @@
 // src/App.tsx
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { v4 as uuidv4 } from 'uuid';
 import { format, parseISO } from 'date-fns';
@@ -113,6 +113,13 @@ export default function App() {
   const dayRef = useRef(getTodayString());
 
   const darkMode = settings.darkMode;
+  // Match the browser's overscroll and system chrome to the app's current theme.
+  useLayoutEffect(() => {
+    const color = darkMode ? '#0f0f1a' : '#fdf8f8';
+    document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  }, [darkMode]);
   const sound = useQuietSoundscape();
 
   // One listener covers buttons and links, including keyboard activation.
