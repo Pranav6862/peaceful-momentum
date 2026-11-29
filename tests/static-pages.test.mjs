@@ -77,3 +77,50 @@ test('the service worker cache version is bumped when its behaviour changes', as
   assert.ok(version, 'cache name missing');
   assert.ok(Number(version[1]) >= 18, 'cache-first for static pages needs a fresh cache');
 });
+
+test('the app shell is served cache-first, not re-downloaded on every launch', async () => {
+  const sw = await readFile('public/sw.js', 'utf8');
+  const cacheFirst = /const CACHE_FIRST = new Set\(\[([\s\S]*?)\]\)/.exec(sw)[1];
+
+  // The whole app is inlined into index.html, so a network-first shell means
+  // every launch pays for the full document before showing anything.
+  assert.match(cacheFirst, /'\/'/, 'the app shell route must be cache-first');
+  assert.match(cacheFirst, /'\/index\.html'/, 'index.html must be cache-first');
+
+  // Images needed at launch should not be revalidated either.
+  assert.match(cacheFirst, /'\/favicon\.svg'/);
+  assert.match(cacheFirst, /'\/site\.webmanifest'/);
+});
+
+test('the favicon stays small', async () => {
+  const svg = await readFile('public/favicon.svg', 'utf8');
+  // It was an 81 KB PNG wrapped in an SVG; an icon should never weigh that much.
+  assert.ok(Buffer.byteLength(svg) < 20_000, `favicon.svg is ${Buffer.byteLength(svg)} bytes`);
+  assert.match(svg, /viewBox="0 0 1000 1000"/, 'must stay scalable so favicon consumers can scale it');
+});
+
+test('the manifest icons are reasonably sized', async () => {
+  for (const file of ['public/web-app-manifest-192x192.png', 'public/web-app-manifest-512x512.png']) {
+    const bytes = (await readFile(file)).byteLength;
+    assert.ok(bytes < 80_000, `${file} is ${(bytes / 1024).toFixed(0)} KB`);
+  }
+});
+
+test('the app shell does not block first paint on fonts', async () => {
+  const html = await readFile('index.html', 'utf8');
+  const ranges = noscriptRanges(html);
+  const blocking = [...html.matchAll(/<link[^>]*fonts\.googleapis[^>]*rel="stylesheet"[^>]*>/g)];
+  for (const tag of blocking) {
+    assert.ok(ranges.some(([from, to]) => tag.index > from && tag.index < to),
+      'font stylesheet must not block rendering outside <noscript>');
+  }
+  assert.match(html, /<link rel="preload" as="style"[^>]*fonts\.googleapis/);
+});
+
+test('decorative icons do not compete with first paint', async () => {
+  const html = await readFile('index.html', 'utf8');
+  for (const file of ['favicon.ico', 'apple-touch-icon.png']) {
+    const tag = new RegExp(`<link[^>]*${file.replace('.', '\\.')}[^>]*>`).exec(html)[0];
+    assert.match(tag, /fetchpriority="low"/, `${file} should be low priority`);
+  }
+});
