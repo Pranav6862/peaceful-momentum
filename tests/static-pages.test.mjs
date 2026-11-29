@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const stripComments = (html) => html.replace(/<!--[\s\S]*?-->/g, '');
 
 test('About and Privacy pages are served from the cache first', async () => {
   const sw = await readFile('public/sw.js', 'utf8');
@@ -30,16 +29,44 @@ test('static pages are precached so the cache-first path can hit', async () => {
   assert.match(sw, /'\/privacy\.html'/);
 });
 
+// Index ranges covered by <noscript> blocks, so we can tell whether a tag is
+// inside one without rewriting the file.
+const noscriptRanges = (html) => {
+  const ranges = [];
+  let open = html.indexOf('<noscript>');
+  while (open !== -1) {
+    const close = html.indexOf('</noscript>', open);
+    if (close === -1) break;
+    ranges.push([open, close]);
+    open = html.indexOf('<noscript>', close);
+  }
+  return ranges;
+};
+
 test('About and Privacy pages do not block first paint on Google Fonts', async () => {
   for (const page of ['public/about.html', 'public/privacy.html']) {
-    const html = stripComments(await readFile(page, 'utf8'));
-    const blocking = html.match(/<link[^>]*fonts\.googleapis[^>]*rel="stylesheet"[^>]*>/g) ?? [];
-    // The only allowed stylesheet link is inside <noscript>.
-    const noscriptBlocks = html.match(/<noscript>[\s\S]*?<\/noscript>/g) ?? [];
-    const allowed = noscriptBlocks.join('');
-    for (const tag of blocking) {
-      assert.ok(allowed.includes(tag), `${page}: render-blocking font stylesheet outside <noscript>: ${tag}`);
+    const html = await readFile(page, 'utf8');
+    const ranges = noscriptRanges(html);
+    const insideNoscript = (index) => ranges.some(([from, to]) => index > from && index < to);
+
+    // Walk every font stylesheet reference and inspect the tag that holds it.
+    let cursor = html.indexOf('fonts.googleapis.com/css2');
+    let checked = 0;
+    while (cursor !== -1) {
+      const tagStart = html.lastIndexOf('<', cursor);
+      const tagEnd = html.indexOf('>', cursor);
+      const tag = html.slice(tagStart, tagEnd + 1);
+      if (/rel="stylesheet"/.test(tag)) {
+        assert.ok(
+          insideNoscript(tagStart),
+          `${page}: render-blocking font stylesheet outside <noscript>`,
+        );
+        checked += 1;
+      }
+      cursor = html.indexOf('fonts.googleapis.com/css2', cursor + 1);
     }
+
+    assert.ok(checked >= 1, `${page}: expected a <noscript> font fallback`);
     assert.match(html, /<link rel="preload" as="style"[^>]*fonts\.googleapis/, `${page}: should preload fonts without blocking`);
   }
 });
