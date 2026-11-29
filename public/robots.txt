@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://peaceful-momentum.vercel.app/sitemap.xml
