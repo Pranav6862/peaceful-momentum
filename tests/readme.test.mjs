@@ -57,3 +57,20 @@ test('the README states the core promise plainly', async () => {
   assert.match(readme, /no account, no\s+server, no tracking/i);
   assert.match(readme, /local-first/i);
 });
+
+test('the README banner points at a tracked image that GitHub can serve', async () => {
+  const banner = /<img[^>]*\bsrc="([^"]+)"/.exec(readme);
+  assert.ok(banner, 'the README should open with the preview image');
+
+  const src = banner[1];
+  // A path that is not committed renders as a broken image on the landing page.
+  const { stat } = await import('node:fs/promises');
+  const info = await stat(src).catch(() => null);
+  assert.ok(info, `the banner image is missing: ${src}`);
+
+  // Nothing secret or private should ever be the README's first impression.
+  assert.doesNotMatch(src, /\.env|docs\//);
+
+  // Keep it light enough that the page still loads quickly.
+  assert.ok(info.size < 300_000, `banner image is too heavy: ${info.size} bytes`);
+});

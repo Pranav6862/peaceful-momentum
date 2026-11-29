@@ -1,37 +1,58 @@
-# Petals — Peaceful Momentum
+<p align="center">
+  <img src="public/og-image.png" alt="Petals — a calm, simple to-do list" width="760">
+</p>
 
-A calm, local-first to-do list built around gentle momentum. Tasks live in your
-browser — no account, no server, no tracking.
+<h3 align="center">A calm, simple to-do list.</h3>
 
-**[Open Petals →](https://peaceful-momentum.vercel.app)**
+<p align="center">
+  <sub>Tasks live in your browser — no account, no server, no tracking.</sub>
+</p>
 
-The app is called Petals and the repository is called peaceful-momentum. Both
-names refer to this one project: Petals is what you see on the screen, Peaceful
-Momentum is the name it was built under.
+<p align="center">
+  <a href="https://peaceful-momentum.vercel.app"><b>Open Petals →</b></a>
+</p>
 
----
-
-## What it is
+<br>
 
 Petals is a small task manager built around gentle momentum rather than
 deadlines. A cherry blossom tree blooms as you complete tasks and starts bare
 again each morning, so progress reads like a garden instead of a backlog.
 
-The app is a static bundle. Every task, setting and preference is stored in
-`localStorage` on your own device. Nothing is uploaded, and two devices never
-see each other's tasks.
+The repository is **Peaceful Momentum**; the app on screen is **Petals**. One
+project, two names.
+
+---
+
+## What it is
+
+Add a task. Give it a priority, an energy tag and a lifespan if you want to.
+Check it off, and the tree grows a little.
+
+Nothing else. There are no projects, no boards, no labels to maintain. The list
+is built for days when a full task manager feels like one more thing to manage.
+
+Every task, setting and preference is stored in `localStorage` on your own
+device. Nothing is uploaded, and two devices never see each other's tasks.
 
 ## Features
 
-- **Living tree** — grows as you complete tasks, resets each morning
-- **Priority flow** — high tasks sit first, low ones rest at the bottom in a softer tone
-- **Optional task details** — set a priority, an energy tag and a lifespan per task
-- **Daily check-in** — at a time you choose, Petals asks what to do with unfinished tasks
-- **Forgotten drawer** — expired and archived tasks wait here, restorable or removable
-- **Momentum streak** — counts the days you showed up, not the tasks you finished
-- **Backups** — export and restore a JSON file you own
-- **Installable** — add to your home screen; works offline through a service worker
-- **Dark mode and larger text** — both remember your choice
+**Living tree** — grows as you complete tasks, bare again each morning.
+
+**Priority flow** — high tasks sit first; low ones rest at the bottom in a softer tone.
+
+**Optional detail** — a priority, an energy tag and a lifespan, per task, when you want them.
+
+**Daily check-in** — at a time you choose, Petals asks what to do with anything unfinished.
+
+**Forgotten drawer** — expired and archived tasks wait here, restorable or removable.
+
+**Momentum streak** — counts the days you showed up, not the tasks you finished.
+
+**Backups** — export and restore a JSON file you own.
+
+**Installable** — add it to your home screen; it works offline through a service worker.
+
+**Dark mode and larger text** — both remember your choice.
 
 ## Getting started
 
@@ -44,10 +65,8 @@ npm run build      # production bundle in dist/
 npm run preview    # serve the built bundle
 ```
 
-### Checks
-
 ```bash
-npm test           # 91 tests, run against the sources
+npm test           # 92 tests, run against the sources
 npm run typecheck  # TypeScript, no emit
 ```
 
@@ -58,9 +77,9 @@ and manifest correctness, search metadata, input limits and performance guards.
 
 ## How it works
 
-**Adding a task.** Type it, then expand the options if you want to set a
-priority, an energy tag and a lifespan. Text is capped at 500 characters and the
-list at 2,000 tasks, so storage cannot quietly fill up and fail.
+**Adding a task.** Type it, then expand the options if you want a priority, an
+energy tag and a lifespan. Text is capped at 500 characters and the list at
+2,000 tasks, so storage cannot quietly fill up and fail.
 
 **The tree.** Bare each morning. Each completed task grows it a little. The
 streak counts days, not tasks.
@@ -73,11 +92,8 @@ delete them permanently.
 
 ## Tech stack
 
-- React 19 with TypeScript
-- Vite 8, with `vite-plugin-singlefile` to inline the bundle
-- Tailwind CSS 4
-- Framer Motion
-- Vercel for hosting
+React 19 with TypeScript. Vite 8, with `vite-plugin-singlefile` to inline the
+bundle. Tailwind CSS 4. Framer Motion. Vercel for hosting.
 
 The build produces a single HTML file, which keeps first load to one request and
 lets the service worker cache the whole app.
@@ -93,7 +109,8 @@ sway and path-drawing tweens are skipped. Desktop keeps the full animation.
 
 ## Privacy
 
-Petals has no accounts and no server, so there is no user database to breach.
+Petals is local-first, and has no accounts and no server, so there is no user
+database to breach.
 
 Every task and setting lives in `localStorage` on your device. Because of that,
 your data is only as safe as your browser: clearing site data removes your
