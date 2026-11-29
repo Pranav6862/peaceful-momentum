@@ -1,0 +1,28 @@
+version: 2
+
+updates:
+  # Keep the app's dependencies patched. Security fixes are opened immediately
+  # rather than waiting for the weekly run.
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # One combined PR for routine minor/patch bumps keeps the list calm.
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Keep the actions used by the workflows below current.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(ci)"

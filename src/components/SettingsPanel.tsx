@@ -516,7 +516,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         </a>
                       ))}
                     </div>
-                    <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Optional, one-time, opens the provider in a new tab.</p>
+                    <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Optional, one-time, opens the provider in a new tab. Payments are handled by the provider — Petals never sees your payment details. <a href="/privacy.html" className="underline underline-offset-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386]">Privacy</a></p>
                   </>
                 ) : (
                   <div>

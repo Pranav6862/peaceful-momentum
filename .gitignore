@@ -147,3 +147,21 @@ vite.config.ts.timestamp-*
 
 # macOS Finder metadata
 .DS_Store
+
+# --- Secrets and local configuration -----------------------------------------
+# Environment files may hold payment keys. Only .env.example is committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+.vercel
+
+# --- Editor and OS noise -----------------------------------------------------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
