@@ -42,3 +42,31 @@ test('each indexable page declares a self-referencing canonical URL', async () =
   assert.match(page, /<link\s+rel="canonical"\s+href="https:\/\/peaceful-momentum\.vercel\.app\/"/);
   assert.match(about, /<link\s+rel="canonical"\s+href="https:\/\/peaceful-momentum\.vercel\.app\/about\.html"/);
 });
+
+test('the verification tag and social preview image stay in place', async () => {
+  const page = await readFile('index.html', 'utf8');
+  // Removing this tag would break the Search Console property.
+  assert.match(page, /<meta name="google-site-verification" content="t9skDFCNZT5qaFhSU74-PHOIJRC4OGmR0p8Hn6i_NJU" \/>/);
+  assert.match(page, /<meta property="og:image" content="https:\/\/peaceful-momentum\.vercel\.app\/og-image\.png" \/>/);
+  assert.match(page, /<meta name="twitter:card" content="summary_large_image" \/>/);
+  assert.match(page, /<meta name="robots" content="index, follow, max-image-preview:large" \/>/);
+});
+
+test('the shared preview image exists at the size social sites expect', async () => {
+  const image = await readFile('public/og-image.png');
+  // PNG header: width and height are big-endian 32-bit at bytes 16-23.
+  assert.equal(image.subarray(1, 4).toString('ascii'), 'PNG');
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+});
+
+test('structured data parses and describes a free web app', async () => {
+  const page = await readFile('index.html', 'utf8');
+  const match = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page);
+  assert.ok(match, 'expected a JSON-LD block');
+  const data = JSON.parse(match[1]);
+  assert.equal(data['@type'], 'WebApplication');
+  assert.equal(data.name, 'Petals');
+  assert.equal(data.offers.price, '0');
+  assert.equal(data.url, 'https://peaceful-momentum.vercel.app/');
+});
