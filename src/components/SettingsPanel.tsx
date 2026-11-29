@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AppSettings, Task } from '../types';
 import { createBackup, parseBackup, type PetalsBackup } from '../utils/backup';
 import { getSupportLinks } from '../utils/support';
+import { MAX_BACKUP_BYTES } from '../utils/limits';
 import { clampTimePart, readCheckInTime, writeCheckInTime } from '../utils/checkInTime';
 
 function TimePartInput({ label, value, min, max, inputBg, textMuted, onCommit }: {
@@ -170,7 +171,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     setBackupMessage('');
     if (!file) return;
     try {
-      if (file.size > 10 * 1024 * 1024) throw new Error('File too large');
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('This file is too large to be a Petals backup.');
       setPendingBackup(parseBackup(await file.text()));
     } catch {
       setBackupMessage('This file could not be read as a Petals backup. Nothing was changed.');

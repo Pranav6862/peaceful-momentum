@@ -39,6 +39,25 @@ You can expect an acknowledgement within a few days. There is no bug bounty.
 | Dependencies | `npm audit` runs in CI and fails the build on high-severity findings; Dependabot opens patch PRs weekly |
 | Secrets | `.env` files and keys are gitignored; CI scans for credential patterns; no keys exist in the repository or its history |
 | Workflow scope | CI runs with read-only repository permissions (`contents: read`) |
+| Code scanning | CodeQL runs on every push and PR with the `security-extended` query set; results appear in the Security tab |
+| Input bounds | Task text, task count, and backup size are capped so storage cannot be exhausted |
+
+## Input limits
+
+Petals has no server, so the realistic failure is not a remote exploit — it is
+storage filling up and tasks failing to save without anyone noticing. These
+limits make that impossible to hit by accident:
+
+| Limit | Value | Enforced in |
+| --- | --- | --- |
+| Task text length | 500 characters | input fields, backup validation |
+| Tasks kept | 2,000 | add handler (refuses with a visible message) |
+| Backup file size | 5 MB | file picker |
+| Tasks per backup | 5,000 | backup validation |
+
+Task text is stored and rendered as plain text. React escapes it, and the code
+contains no `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function`, so
+a task containing markup or script cannot execute.
 
 ## Known limits — stated honestly
 
