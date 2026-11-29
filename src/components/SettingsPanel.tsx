@@ -244,6 +244,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     <a href="/about.html" className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
                       About Petals
                     </a>
+                    <a href="/privacy.html" className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
+                      Privacy
+                    </a>
                     <button type="button" onClick={showInstallSteps} className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
                       Install steps
                     </button>
