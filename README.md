@@ -39,14 +39,6 @@ two names.
 | **Offline** | Service worker, cache-first for the shell |
 | **Release** | `main` → Vercel, four required checks |
 
-## What it is
-
-Add a task. Give it a priority, an energy tag or a lifespan if you want to.
-Check it off, and the tree grows a little.
-
-Nothing else. No projects, no boards, no labels to keep tidy. It is built for
-the days when a full task manager feels like one more thing to manage.
-
 ## The architecture, briefly
 
 There is no backend, and that is the whole design rather than a shortcut.
@@ -125,18 +117,6 @@ silent write failure is worse than a refusal.
 `npm test` runs 93 tests across 17 files with `node --test`, directly against
 the TypeScript sources — no build, no bundler, no DOM library.
 
-```
-backup                    4    input limits              5
-search metadata          15    repository hygiene        8
-static pages              9    icons and manifest        8
-dialogs                   6    service worker            5
-readme                   6    task input options        5
-task actions              4    support                   4
-lifespan                  3    performance               3
-task input                3    check-in time             2
-click sound               2
-```
-
 They are not coverage theatre. They assert things that have actually broken or
 would break silently:
 
@@ -146,11 +126,10 @@ would break silently:
   `vm` context with a fake `caches` and asserts unrelated caches survive
   activation.
 - **The README cannot lie.** It fails if the test count drifts from the suite,
-  if a documented feature is missing from the source, or if the banner image
-  does not exist.
+  if a documented feature is missing from the source, or if a banner image does
+  not exist.
 - **No dependency is declared but unused.** `clsx` and `tailwind-merge` were
   removed this way.
-- **No local-only file gets committed.** `docs/` is asserted to be ignored.
 
 ## Getting started
 
@@ -168,21 +147,6 @@ npm test           # 93 tests, run against the sources
 npm run typecheck  # TypeScript, no emit
 ```
 
-## How it works
-
-**Adding a task.** Type it, then open the options if you want a priority, an
-energy tag and a lifespan. Text is capped at 500 characters and the list at
-2,000 tasks, so storage cannot quietly fill up and fail.
-
-**The tree.** Bare each morning. Each completed task grows it a little. The
-streak counts days, not tasks.
-
-**The daily check-in.** At the time you choose, Petals asks what to do with
-anything unfinished: carry it, delay it, archive it, or let it go.
-
-**The forgotten drawer.** Expired and archived tasks wait here. Restore them, or
-delete them permanently.
-
 ## Tech stack
 
 React 19 · TypeScript 5.9 · Vite 8 · Tailwind 4 · Framer Motion · Vercel.
@@ -198,14 +162,6 @@ on phones. Petals treats two conditions as calm mode: the operating system's
 In calm mode the tree is drawn once and left still — ambient petals, endless
 sway and path-drawing tweens are skipped. Desktop keeps the full animation.
 This is not a preference toggle; it is decided from the media query on mount.
-
-### On being found
-
-The app renders a greeting and an empty list, so a crawler that does not run
-JavaScript would see nothing. The homepage therefore carries a plain
-description inside `#root`, and structured data names the project both as
-**Petals** and **Peaceful Momentum**. React clears the fallback on mount, which
-keeps the app unchanged.
 
 ## Privacy
 
