@@ -68,10 +68,11 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
       customLifespanMinutes: lifespan === 'custom' && customUnit !== 'days' ? minutes : undefined,
     });
     setText('');
-    // Keep the option panel open after adding: collapsing it made the next
-    // task's priority, energy and lifespan impossible to reach without
-    // re-focusing the field, and read as if the app had eaten the input.
-    // Categories still reset so every task starts from the same defaults.
+    // Collapse the panel once the task is added. It comes back on the next
+    // keystroke (see the input's onChange): focus never leaves the field on
+    // Enter, so onFocus alone would never fire again and the categories for
+    // the next task would be unreachable.
+    setExpanded(false);
     setEnergyTag(null);
     setPriority('medium');
     setLifespan('none');
@@ -117,7 +118,12 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           aria-label="New task"
           value={text}
           maxLength={MAX_TASK_TEXT}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            // Open the panel from typing, not just focus: after adding a task
+            // the field keeps focus, so onFocus cannot fire again for it.
+            if (e.target.value.trim()) setExpanded(true);
+          }}
           onFocus={() => setExpanded(true)}
           placeholder="What's gently on your mind…"
           className={`flex-1 min-w-0 text-[18px] font-normal leading-relaxed outline-none placeholder:italic ${darkMode ? 'placeholder:text-[#b8aeb8]' : 'placeholder:text-[#897b80]'} ${inputBg} ${textColor}`}

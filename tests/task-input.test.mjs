@@ -17,19 +17,23 @@ test('choosing a category does not pull focus back to the text field', async () 
   assert.match(input, /setLifespan\(ls\.value\)/);
 });
 
-test('the option panel stays open after adding a task', async () => {
+test('the panel collapses on add but reopens for the next task', async () => {
   const input = await readFile('src/components/TaskInput.tsx', 'utf8');
   const submit = /const handleSubmit = \(e: React\.FormEvent\) => \{[\s\S]*?\n  \};/.exec(input)[0];
 
-  // Collapsing on submit hid the categories for the next task.
-  assert.doesNotMatch(submit, /setExpanded\(false\)/);
-  // But categories must still return to their defaults for the next task.
+  // Collapsing is fine, as long as the panel can come back.
+  assert.match(submit, /setExpanded\(false\)/);
+  // Categories reset so every task starts from the same defaults.
   assert.match(submit, /setEnergyTag\(null\)/);
   assert.match(submit, /setPriority\('medium'\)/);
   assert.match(submit, /setLifespan\('none'\)/);
   assert.match(submit, /setText\(''\)/);
-  // And the field is focused so typing the next task is immediate.
-  assert.match(submit, /inputRef\.current\?\.focus/);
+
+  // The real bug: after Enter the field keeps focus, so onFocus never fires
+  // again and the panel stayed shut. Typing must reopen it too.
+  const onChange = /onChange=\{\(e\) => \{[\s\S]*?\}\}/.exec(input)[0];
+  assert.match(onChange, /setExpanded\(true\)/);
+  assert.match(onChange, /setText\(e\.target\.value\)/);
 });
 
 test('a task cannot be added with blank text', async () => {
