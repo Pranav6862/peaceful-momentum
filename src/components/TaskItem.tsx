@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Task, Priority } from '../types';
+import { MAX_TASK_TEXT } from '../utils/limits';
 import {
   getPriorityColor,
   getAgingOpacity,
@@ -99,7 +100,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         setShowActions(false);
       }} className={`rounded-2xl border p-4 space-y-3 ${baseBg}`}>
         <label className={`block text-[12px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`} htmlFor={`edit-${task.id}`}>Edit task</label>
-        <input id={`edit-${task.id}`} autoFocus value={editText} onChange={(event) => setEditText(event.target.value)}
+        <input id={`edit-${task.id}`} autoFocus maxLength={MAX_TASK_TEXT} value={editText} onChange={(event) => setEditText(event.target.value)}
           className={`w-full rounded-xl border px-3 py-2 text-[14px] ${darkMode ? 'bg-[#2a2a3e] border-[#3a3a4e] text-rose-100' : 'bg-white border-rose-200 text-slate-700'}`} />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Task priority">
           {(['high', 'medium', 'low'] as Priority[]).map((priority) => (

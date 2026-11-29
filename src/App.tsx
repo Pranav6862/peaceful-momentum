@@ -8,6 +8,7 @@ import { Task, AppSettings, Priority, EnergyTag, TaskLifespan } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { playGentleClick, preloadGentleClicks, stopGentleClicks } from './utils/clickSound';
 import { saveBackup, type PetalsBackup } from './utils/backup';
+import { MAX_TASKS, normalizeTaskText } from './utils/limits';
 import {
   getExpiresAt,
   isExpired,
@@ -106,6 +107,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [petals, setPetals] = useState<PetalInstance[]>([]);
   const [celebrateAll, setCelebrateAll] = useState(false);
+  const [storageNotice, setStorageNotice] = useState('');
   const [timeNow, setTimeNow] = useState(() => Date.now());
   const [activeFilter, setActiveFilter] = useState<
     'all' | 'active' | 'completed'
@@ -229,9 +231,16 @@ export default function App() {
     customLifespanDays?: number;
     customLifespanMinutes?: number;
   }) => {
+    const text = normalizeTaskText(taskData.text);
+    if (!text) return;
+    // Refuse rather than silently dropping old tasks when storage fills up.
+    if (tasks.length >= MAX_TASKS) {
+      setStorageNotice(`Petals can hold ${MAX_TASKS.toLocaleString()} tasks. Archive or delete a few before adding more.`);
+      return;
+    }
     const newTask: Task = {
       id: uuidv4(),
-      text: taskData.text,
+      text,
       priority: taskData.priority,
       energyTag: taskData.energyTag,
       status: 'active',
@@ -600,6 +609,11 @@ export default function App() {
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           <TaskInput onAdd={handleAddTask} darkMode={darkMode} />
+          {storageNotice && (
+            <p role="status" className={`mt-2 text-[15px] leading-relaxed ${darkMode ? 'text-[#c9bcc6]' : 'text-[#7a6d74]'}`}>
+              {storageNotice}
+            </p>
+          )}
         </motion.div>
 
         {/* Filters — preserved */}

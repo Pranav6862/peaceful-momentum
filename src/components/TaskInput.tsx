@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Priority, EnergyTag, TaskLifespan } from '../types';
 import { getExpiresAt, getPriorityColor } from '../utils/taskUtils';
+import { MAX_TASK_TEXT } from '../utils/limits';
 
 interface TaskInputProps {
   onAdd: (task: {
@@ -117,6 +118,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           type="text"
           aria-label="New task"
           value={text}
+          maxLength={MAX_TASK_TEXT}
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setExpanded(true)}
           placeholder="What's gently on your mind…"

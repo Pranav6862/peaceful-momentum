@@ -94,3 +94,23 @@ test('the privacy page describes what actually happens to data', async () => {
   assert.match(privacy, /Tally/);
   assert.match(privacy, /Backup files are not encrypted/i);
 });
+
+test('security headers cover the protections claimed in SECURITY.md', async () => {
+  const { headers } = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const global = headers.find((entry) => entry.source === '/(.*)');
+  const map = Object.fromEntries(global.headers.map((h) => [h.key.toLowerCase(), h.value]));
+  const csp = map['content-security-policy'];
+
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /base-uri 'self'/);
+  assert.match(csp, /upgrade-insecure-requests/);
+  // No third-party scripts: only self and inline styles/scripts.
+  assert.doesNotMatch(csp, /script-src[^;]*https:/);
+  assert.equal(map['strict-transport-security'] !== undefined, true);
+  assert.equal(map['x-frame-options'], 'DENY');
+  assert.equal(map['x-content-type-options'], 'nosniff');
+  assert.match(map['permissions-policy'], /camera=\(\)/);
+  assert.match(map['permissions-policy'], /geolocation=\(\)/);
+  assert.equal(map['cross-origin-opener-policy'], 'same-origin');
+});

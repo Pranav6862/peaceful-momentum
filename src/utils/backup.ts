@@ -1,4 +1,5 @@
 import type { AppSettings, Task } from '../types';
+import { MAX_BACKUP_TASKS, MAX_TASK_TEXT } from './limits.ts';
 
 export interface PetalsBackup {
   app: 'Petals';
@@ -27,6 +28,7 @@ function validTask(value: unknown): value is Task {
   if (!record(value)) return false;
   return typeof value.id === 'string' && value.id.length > 0 &&
     typeof value.text === 'string' && value.text.trim().length > 0 &&
+    value.text.length <= MAX_TASK_TEXT &&
     oneOf(value.priority, ['low', 'medium', 'high']) &&
     (value.energyTag === null || oneOf(value.energyTag, ['⚡ High Energy', '🌙 Low Energy', '🧠 Deep Focus', '⏱ Quick Task', '🎨 Creative', '📦 Admin'])) &&
     oneOf(value.status, ['active', 'completed', 'archived', 'forgotten']) &&
@@ -57,6 +59,7 @@ export function parseBackup(text: string): PetalsBackup {
   const value: unknown = JSON.parse(text);
   if (!record(value) || value.app !== 'Petals' || value.version !== 1 ||
       !timestamp(value.exportedAt) || !Array.isArray(value.tasks) ||
+      value.tasks.length > MAX_BACKUP_TASKS ||
       !value.tasks.every(validTask) || !validSettings(value.settings) ||
       new Set(value.tasks.map((task: Task) => task.id)).size !== value.tasks.length) {
     throw new Error('This is not a valid Petals backup.');
