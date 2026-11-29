@@ -70,10 +70,12 @@ test('attribution lives in the repository, not the deployed site', async () => {
   // reading the repo, so it should not be shipped in the public bundle.
   const credits = await read('CREDITS.md');
   assert.match(credits, /CC0/, 'credits must state the licence');
-  assert.ok(
-    credits.includes('https://freesound.org/'),
-    'credits must link the source recording',
-  );
+
+  // Resolve the links and compare hostnames. A substring check would accept a
+  // lookalike such as https://evil.example/freesound.org/people/... .
+  const hosts = [...credits.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)]
+    .map((match) => new URL(match[1]).hostname);
+  assert.ok(hosts.includes('freesound.org'), 'credits must link the source recording');
 
   await assert.rejects(read('public/audio/CREDITS.md'), 'credits should not ship to the site');
 });
