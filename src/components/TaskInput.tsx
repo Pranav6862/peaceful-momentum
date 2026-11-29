@@ -36,7 +36,11 @@ const LIFESPANS: { value: TaskLifespan; label: string }[] = [
 
 export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
   const [text, setText] = useState('');
+  // expanded: the category rows are showing.
+  // keepClosed: the user collapsed them on purpose, so typing must not reopen
+  // them. Cleared when a task is added or the panel is opened by hand.
   const [expanded, setExpanded] = useState(false);
+  const [keepClosed, setKeepClosed] = useState(false);
   const [priority, setPriority] = useState<Priority>('medium');
   const [energyTag, setEnergyTag] = useState<EnergyTag | null>(null);
   const [lifespan, setLifespan] = useState<TaskLifespan>('none');
@@ -48,6 +52,18 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
   // Choosing a priority, energy tag or lifespan must leave focus where the
   // user put it. Pulling focus back to the text field made the panel feel like
   // it reset, and on touch it dismissed the controls mid-selection.
+  const openPanel = () => {
+    setKeepClosed(false);
+    setExpanded(true);
+  };
+  const togglePanel = () => {
+    if (expanded) {
+      setExpanded(false);
+      setKeepClosed(true);
+    } else {
+      openPanel();
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +89,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
     // Enter, so onFocus alone would never fire again and the categories for
     // the next task would be unreachable.
     setExpanded(false);
+    setKeepClosed(false);
     setEnergyTag(null);
     setPriority('medium');
     setLifespan('none');
@@ -96,7 +113,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
       className={`rounded-2xl border backdrop-blur-sm transition-colors duration-300 ${bg}`}
       layout
     >
-      <div className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl ${darkMode ? 'bg-[#292633]' : 'bg-[#faf6f4]'}`}>
+      <div className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-2xl ${darkMode ? 'bg-[#292633]' : 'bg-[#faf6f4]'}`}>
         {/* Priority dot */}
         <motion.button
           type="button"
@@ -122,13 +139,38 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
             setText(e.target.value);
             // Open the panel from typing, not just focus: after adding a task
             // the field keeps focus, so onFocus cannot fire again for it.
-            if (e.target.value.trim()) setExpanded(true);
+            // Never override a collapse the user asked for.
+            if (e.target.value.trim() && !keepClosed) setExpanded(true);
           }}
-          onFocus={() => setExpanded(true)}
+          onFocus={() => { if (!keepClosed) setExpanded(true); }}
           placeholder="What's gently on your mind…"
           className={`flex-1 min-w-0 text-[18px] font-normal leading-relaxed outline-none placeholder:italic ${darkMode ? 'placeholder:text-[#b8aeb8]' : 'placeholder:text-[#897b80]'} ${inputBg} ${textColor}`}
           style={{ fontFamily: 'Crimson Pro, serif' }}
         />
+
+        <motion.button
+          type="button"
+          onClick={togglePanel}
+          aria-expanded={expanded}
+          aria-controls="task-options"
+          aria-label={expanded ? 'Hide task options' : 'Show task options'}
+          title={expanded ? 'Hide options' : 'Show options'}
+          whileTap={{ scale: 0.9 }}
+          className={`flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
+            expanded
+              ? darkMode ? 'text-[#a78292] hover:bg-[#302b37]' : 'text-[#8a6b78] hover:bg-[#efe3e6]'
+              : darkMode ? 'text-[#8d8087] hover:bg-[#302b37]' : 'text-[#9a8b90] hover:bg-[#efe3e6]'
+          }`}
+        >
+          {/* A quiet chevron: closed points down, open points up. */}
+          <motion.svg
+            aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            animate={{ rotate: expanded ? 180 : 0 }}
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+          >
+            <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </motion.svg>
+        </motion.button>
 
         <AnimatePresence>
           {text.trim() && (
@@ -150,6 +192,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
       <AnimatePresence>
         {expanded && (
           <motion.div
+            id="task-options"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -257,13 +300,13 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                 )}
               </div>
 
-              {/* Cancel */}
+              {/* Hide the rows without losing what has been typed. */}
               <button
                 type="button"
-                onClick={() => { setExpanded(false); setText(''); }}
+                onClick={() => { setExpanded(false); setKeepClosed(true); }}
                 className={`min-h-11 px-3 rounded-xl text-[13px] ${mutedColor} hover:bg-stone-200/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] transition-colors`}
               >
-                Cancel
+                Hide options
               </button>
             </div>
           </motion.div>
