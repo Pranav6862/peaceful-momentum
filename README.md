@@ -28,7 +28,7 @@ two names.
 ```
 21 source files      4,128 lines     5 runtime deps
 1 HTML file          151 KB gzipped   0 API calls
-93 tests             17 files         0 build step to run them
+95 tests             17 files         0 build step to run them
 ```
 
 | | |
@@ -114,7 +114,7 @@ silent write failure is worse than a refusal.
 
 ## Tests
 
-`npm test` runs 93 tests across 17 files with `node --test`, directly against
+`npm test` runs 95 tests across 17 files with `node --test`, directly against
 the TypeScript sources — no build, no bundler, no DOM library.
 
 They are not coverage theatre. They assert things that have actually broken or
@@ -143,7 +143,7 @@ npm run preview    # serve the built bundle
 ```
 
 ```bash
-npm test           # 93 tests, run against the sources
+npm test           # 95 tests, run against the sources
 npm run typecheck  # TypeScript, no emit
 ```
 
