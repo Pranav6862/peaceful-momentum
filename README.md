@@ -1,9 +1,13 @@
-# Petals
+# Petals — Peaceful Momentum
 
-A calm, local-first to-do list. Tasks live in your browser — no account, no
-server, no tracking.
+A calm, local-first to-do list built around gentle momentum. Tasks live in your
+browser — no account, no server, no tracking.
 
 **[Open Petals →](https://peaceful-momentum.vercel.app)**
+
+The app is called Petals and the repository is called peaceful-momentum. Both
+names refer to this one project: Petals is what you see on the screen, Peaceful
+Momentum is the name it was built under.
 
 ---
 
@@ -43,7 +47,7 @@ npm run preview    # serve the built bundle
 ### Checks
 
 ```bash
-npm test           # 86 tests, run against the sources
+npm test           # 91 tests, run against the sources
 npm run typecheck  # TypeScript, no emit
 ```
 
