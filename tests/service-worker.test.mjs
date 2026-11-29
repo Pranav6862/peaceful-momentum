@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
+const SW_SOURCE = await readFile('public/sw.js', 'utf8');
+const CURRENT_CACHE = /const CACHE = '([^']+)'/.exec(SW_SOURCE)[1];
+const CURRENT_VERSION = Number(CURRENT_CACHE.replace('petals-v', ''));
+const KEY_LIST = Array.from({ length: CURRENT_VERSION - 1 }, (_, index) => `petals-v${index + 1}`);
+const OLDER_CACHES = [...KEY_LIST];
+
 async function setup() {
   const listeners = {};
   const removed = [];
@@ -21,7 +27,7 @@ async function setup() {
   };
   const caches = {
     open: async () => cache,
-    keys: async () => ['petals-v1', 'petals-v2', 'petals-v3', 'petals-v4', 'petals-v5', 'petals-v6', 'petals-v7', 'petals-v8', 'petals-v9', 'petals-v10', 'petals-v11', 'petals-v12', 'petals-v13', 'petals-v14', 'another-app-cache'],
+    keys: async () => [...KEY_LIST, CURRENT_CACHE, 'another-app-cache'],
     delete: async (key) => { removed.push(key); },
   };
   vm.runInNewContext(await readFile('public/sw.js', 'utf8'), { self, caches, URL, fetch: (...args) => network(...args) });
@@ -35,7 +41,9 @@ test('activation only removes older Petals caches', async () => {
   let result;
   listeners.activate({ waitUntil: (promise) => { result = promise; } });
   await result;
-  assert.deepEqual(removed, ['petals-v1', 'petals-v2', 'petals-v3', 'petals-v4', 'petals-v5', 'petals-v6', 'petals-v7', 'petals-v8', 'petals-v9', 'petals-v10', 'petals-v11', 'petals-v12', 'petals-v13']);
+  assert.deepEqual(removed, OLDER_CACHES);
+  assert.ok(!removed.includes(CURRENT_CACHE), 'current cache must survive activation');
+  assert.ok(!removed.includes('another-app-cache'), 'unrelated caches must survive activation');
 });
 
 test('only same-origin static GET requests are intercepted', async () => {
