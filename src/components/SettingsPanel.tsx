@@ -59,11 +59,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onClose,
   taskCount,
 }) => {
-  // Public link only — no keys, no payment processing. Fill this in when the
-  // payment page is live. While it is empty, Settings shows "coming soon".
-  const SUPPORT_URL = ''; // e.g. 'https://razorpay.me/@peacefulmomentum'
+  // Public payment link only — no keys, no payment processing. Supporters pick
+  // their own amount; Petals never sees payment details.
   const supportLinks = getSupportLinks({
-    india: SUPPORT_URL || import.meta.env.VITE_SUPPORT_URL,
+    india: import.meta.env.VITE_SUPPORT_URL || 'https://razorpay.me/@peacefulmomentum',
     international: import.meta.env.VITE_SUPPORT_PAYPAL_URL,
   });
   const checkIn = readCheckInTime(settings.dailyResetTime);
