@@ -32,3 +32,44 @@ test('unavailable audio is reported without breaking the app', async () => {
   try { assert.equal(await playGentleClick('complete'), false); }
   finally { stopGentleClicks(); globalThis.AudioContext = oldContext; }
 });
+
+test('every audio file the app loads actually exists', async () => {
+  const { readFile, stat } = await import('node:fs/promises');
+  const source = await readFile('src/utils/clickSound.ts', 'utf8');
+  const sw = await readFile('public/sw.js', 'utf8');
+
+  // Collect the paths declared in clickSound.ts, not any string in the file.
+  const urls = [...source.matchAll(/'(\/audio\/[^']+)'/g)].map((m) => m[1]);
+  assert.ok(urls.length >= 2, 'expected at least a click and a completion cue');
+
+  for (const url of urls) {
+    const path = `public${url}`;
+    const info = await stat(path).catch(() => null);
+    assert.ok(info, `the app loads a missing audio file: ${url}`);
+    assert.ok(info.size > 1000, `${url} is too small to be real audio`);
+    // A silent or truncated cue is worse than none: it just never plays.
+    assert.ok(info.size < 400_000, `${url} is too large to precache offline`);
+  }
+
+  // Everything precached for offline use must also be real. The shell is
+  // built into dist/, the rest are copied from public/.
+  const precache = /const PRECACHE = \[([\s\S]*?)\]/.exec(sw)[1];
+  for (const match of precache.matchAll(/'(\/[^']+)'/g)) {
+    const url = match[1];
+    const path = url === '/' || url === '/index.html' ? 'index.html' : `public${url}`;
+    assert.ok(await stat(path).catch(() => null), `precached file is missing: ${url}`);
+  }
+});
+
+test('the completion cue is our own synthesised sound', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile('src/utils/clickSound.ts', 'utf8');
+  const credits = await readFile('CREDITS.md', 'utf8');
+
+  // The cue was replaced with generated audio; no third-party file should be
+  // referenced by the app or left credited.
+  assert.doesNotMatch(source, /dreamy-complete/);
+  assert.doesNotMatch(credits, /dreamy-complete/);
+  assert.match(credits, /soft-bloom/);
+  assert.match(credits, /Synthesised/);
+});
