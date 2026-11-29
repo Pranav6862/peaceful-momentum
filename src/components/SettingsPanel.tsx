@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppSettings, Task } from '../types';
 import { createBackup, parseBackup, type PetalsBackup } from '../utils/backup';
-import { getSupportUrl } from '../utils/support';
+import { getSupportLinks } from '../utils/support';
 import { clampTimePart, readCheckInTime, writeCheckInTime } from '../utils/checkInTime';
 
 function TimePartInput({ label, value, min, max, inputBg, textMuted, onCommit }: {
@@ -59,7 +59,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onClose,
   taskCount,
 }) => {
-  const supportUrl = getSupportUrl(import.meta.env.VITE_SUPPORT_URL);
+  const supportLinks = getSupportLinks({
+    india: import.meta.env.VITE_SUPPORT_URL,
+    international: import.meta.env.VITE_SUPPORT_PAYPAL_URL,
+  });
   const checkIn = readCheckInTime(settings.dailyResetTime);
   const updateCheckIn = (changes: Partial<typeof checkIn>) => {
     const next = { ...checkIn, ...changes };
@@ -501,13 +504,17 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 <p className={`text-[16px] leading-relaxed ${textMuted}`}>
                   If Petals brings a little calm to your day, you can help it keep growing.
                 </p>
-                {supportUrl ? (
+                {supportLinks.length > 0 ? (
                   <>
-                    <a href={supportUrl} target="_blank" rel="noopener noreferrer"
-                      className={`inline-flex items-center justify-center min-h-11 mt-3 px-5 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
-                      Support me ☺️
-                    </a>
-                    <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Opens the payment provider in a new tab.</p>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {supportLinks.map((link) => (
+                        <a key={link.key} href={link.url} target="_blank" rel="noopener noreferrer"
+                          className={`inline-flex items-center justify-center min-h-11 px-5 rounded-xl border text-[17px] font-normal [font-family:'Crimson_Pro',serif] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad7386] ${darkMode ? 'border-[#615e58] bg-[#33332f] text-stone-100 hover:bg-[#42423c]' : 'border-[#c8bfb1] bg-[#F7F4EE] text-[#514a40] hover:bg-[#efe9dd]'}`}>
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
+                    <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Optional, one-time, opens the provider in a new tab.</p>
                   </>
                 ) : (
                   <div>
