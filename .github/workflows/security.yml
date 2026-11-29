@@ -1,0 +1,81 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so a new advisory is caught even with no code changes.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+# Read-only: this workflow never needs to write to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Dependencies and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          # No need for full history; the job never pushes.
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install exactly what the lockfile pins
+        run: npm ci
+
+      - name: Fail on known vulnerabilities
+        run: npm audit --audit-level=high
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Run the test suite
+        run: node --test tests/*.test.mjs
+
+      - name: Build
+        run: npm run build
+
+      - name: Check no credentials were committed
+        run: |
+          # Catches the common payment/CI key shapes in the working tree.
+          if grep -rniE '(rzp_(test|live)_[A-Za-z0-9]{8,}|sk_(live|test)_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})' \
+            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist .; then
+            echo "::error::A possible credential was found in the repository."
+            exit 1
+          fi
+          echo "No credentials found."
+
+  headers:
+    name: Security headers on the live site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Only meaningful once the site is deployed.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Check response headers
+        run: |
+          response=$(curl -sSI --max-time 30 https://peaceful-momentum.vercel.app/)
+          echo "$response"
+          fail=0
+          for header in content-security-policy x-content-type-options referrer-policy strict-transport-security; do
+            if ! echo "$response" | grep -qi "^$header:"; then
+              echo "::error::Missing $header header on the live site."
+              fail=1
+            fi
+          done
+          exit $fail

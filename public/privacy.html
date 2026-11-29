@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4b8c8">
+  <title>Privacy — Petals</title>
+  <link rel="canonical" href="https://peaceful-momentum.vercel.app/privacy.html">
+  <meta name="description" content="How Petals handles your information: tasks stay in your browser, there is no account, and the app collects no analytics.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Petals">
+  <meta property="og:url" content="https://peaceful-momentum.vercel.app/privacy.html">
+  <meta property="og:title" content="Privacy — Petals">
+  <meta property="og:description" content="Tasks stay in your browser. No account, no analytics, no tracking.">
+  <meta property="og:image" content="https://peaceful-momentum.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://peaceful-momentum.vercel.app/og-image.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light dark; --bg:#fdf8f8; --ink:#47404a; --muted:#6b626a; --line:#e8dde0; --accent:#865e70; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.7; }
+    main { max-width:620px; margin:0 auto; padding:32px 24px 72px; }
+    a { color:var(--accent); text-underline-offset:4px; }
+    a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:2px; }
+    .back { display:inline-flex; min-height:44px; align-items:center; font-size:14px; font-weight:500; }
+    header { padding:36px 0 26px; border-bottom:1px solid var(--line); }
+    .name { display:flex; align-items:center; gap:10px; margin:0 0 16px; color:var(--muted); font-family:'Crimson Pro',Georgia,serif; font-size:19px; line-height:1; }
+    .name svg { flex:none; opacity:.8; }
+    h1,h2 { font-family:'Crimson Pro',Georgia,serif; font-weight:400; line-height:1.15; }
+    h1 { font-size:clamp(34px,7vw,46px); margin:0; max-width:20ch; }
+    .intro { margin:16px 0 0; color:var(--muted); max-width:53ch; }
+    .updated { margin-top:10px; font-size:13px; color:var(--muted); }
+    section { padding-top:26px; }
+    h2 { font-size:22px; margin:0 0 10px; }
+    p { margin:0; max-width:65ch; }
+    p + p { margin-top:12px; }
+    ul { margin:10px 0 0; padding-left:20px; max-width:65ch; }
+    li + li { margin-top:6px; }
+    .note { border-left:2px solid var(--line); padding-left:18px; }
+    footer { margin-top:36px; border-top:1px solid var(--line); padding-top:20px; }
+    @media (prefers-color-scheme:dark) { :root { --bg:#171620; --ink:#f1e9ed; --muted:#c2b9c1; --line:#48404c; --accent:#e0b3c5; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Back to Petals</a>
+    <header>
+      <p class="name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Petals</p>
+      <h1>Privacy</h1>
+      <p class="intro">The short version: your tasks never leave your device, and Petals has no way to read them.</p>
+      <p class="updated">Last updated 29 November 2026</p>
+    </header>
+
+    <section>
+      <h2>What Petals stores</h2>
+      <p>Your tasks, settings and preferences are saved in your browser's local storage on the device you are using. They are not sent to a server, not synced between devices, and not visible to anyone else.</p>
+      <p>Petals has no accounts, no sign-in and no user profiles. There is nothing to register and no password to protect.</p>
+    </section>
+
+    <section>
+      <h2>What Petals does not collect</h2>
+      <ul>
+        <li>No analytics or usage tracking</li>
+        <li>No advertising or advertising identifiers</li>
+        <li>No cookies for tracking or profiling</li>
+        <li>No names, email addresses or phone numbers</li>
+        <li>No task content — it never leaves your device</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Hosting</h2>
+      <p>Petals is served as a static site by Vercel, which processes ordinary web requests. Like any web host, Vercel's servers may log technical details such as IP addresses and browser information for security and reliability. Petals itself does not read or store those logs.</p>
+    </section>
+
+    <section>
+      <h2>Fonts</h2>
+      <p>The page loads typefaces from Google Fonts, which means your browser requests files from Google's servers. That request includes your IP address, as any web request does. If you prefer to avoid it, general browser privacy settings or extensions that block third-party requests will stop it; Petals still works with fallback fonts.</p>
+    </section>
+
+    <section>
+      <h2>Support payments</h2>
+      <p>Supporting Petals is optional. If you choose to, payments are handled entirely by Razorpay on their own page. Petals does not receive, see or store your card, UPI or bank details at any point.</p>
+      <p class="note">Razorpay processes the payment and handles your payment information under its own privacy policy. What Petals receives is a payment confirmation, and the payment details visible in the merchant dashboard — which may include the payer's name and contact information, as with any payment provider.</p>
+    </section>
+
+    <section>
+      <h2>Feedback form</h2>
+      <p>The optional feedback link opens a form hosted by Tally. Anything you type there goes to Tally and to the Petals maker, not into the app. It is entirely optional, and you can leave out your name if you prefer.</p>
+    </section>
+
+    <section>
+      <h2>Your control over your data</h2>
+      <p>Because your tasks live in your browser, you control them completely. Clearing your browser's site data removes everything Petals has stored. Settings → save a backup lets you export your tasks as a file, which stays on your device unless you choose to move it.</p>
+      <p>Backup files are not encrypted. Treat them like any other personal file.</p>
+    </section>
+
+    <section>
+      <h2>Changes</h2>
+      <p>If this policy changes, the date at the top of this page will change with it.</p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>Questions about privacy can go through the feedback form in Settings, or by opening an issue on <a href="https://github.com/Pranav6862/peaceful-momentum" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+    </section>
+
+    <footer><a class="back" href="/">Open your to-do list</a></footer>
+  </main>
+</body>
+</html>

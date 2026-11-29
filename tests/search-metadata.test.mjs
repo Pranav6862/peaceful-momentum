@@ -70,3 +70,27 @@ test('structured data parses and describes a free web app', async () => {
   assert.equal(data.offers.price, '0');
   assert.equal(data.url, 'https://peaceful-momentum.vercel.app/');
 });
+
+test('the privacy page is reachable and listed in the sitemap', async () => {
+  const privacy = await readFile('public/privacy.html', 'utf8');
+  const sitemap = await readFile('public/sitemap.xml', 'utf8');
+  const about = await readFile('public/about.html', 'utf8');
+  const sw = await readFile('public/sw.js', 'utf8');
+
+  assert.match(privacy, /<link rel="canonical" href="https:\/\/peaceful-momentum\.vercel\.app\/privacy\.html">/);
+  assert.match(privacy, /<title>Privacy — Petals<\/title>/);
+  assert.match(sitemap, /<loc>https:\/\/peaceful-momentum\.vercel\.app\/privacy\.html<\/loc>/);
+  // Discoverable from the About page, not orphaned.
+  assert.match(about, /href="\/privacy\.html"/);
+  assert.match(sw, /'\/privacy\.html'/);
+});
+
+test('the privacy page describes what actually happens to data', async () => {
+  const privacy = await readFile('public/privacy.html', 'utf8');
+  // The claims that matter must be present and unambiguous.
+  assert.match(privacy, /local storage/i);
+  assert.match(privacy, /No analytics or usage tracking/i);
+  assert.match(privacy, /Razorpay/);
+  assert.match(privacy, /Tally/);
+  assert.match(privacy, /Backup files are not encrypted/i);
+});

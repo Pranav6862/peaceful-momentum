@@ -67,6 +67,19 @@ carry forward, delay a day, or release.
 ---
 
 *Show up gently. That's enough.*
+## Security and privacy
+
+The app has no accounts or server, so there is no user database to breach.
+Tasks stay in the browser; payments happen entirely on the provider's site.
+
+- `SECURITY.md` — what is protected, what the limits are, how to report a problem
+- `/privacy.html` — the user-facing privacy page, linked from About and Settings
+- `.github/workflows/security.yml` — audit, type check, tests, build, and a
+  credential scan on every push and pull request
+- `.github/dependabot.yml` — weekly dependency and action updates
+
+Report vulnerabilities privately through the repository's **Security** tab.
+
 ## Optional support link
 
 Two optional variables, set in Vercel's project environment variables and
