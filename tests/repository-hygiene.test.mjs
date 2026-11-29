@@ -75,7 +75,10 @@ test('attribution lives in the repository, not the deployed site', async () => {
   // lookalike such as https://evil.example/freesound.org/people/... .
   const hosts = [...credits.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)]
     .map((match) => new URL(match[1]).hostname);
-  assert.ok(hosts.includes('freesound.org'), 'credits must link the source recording');
+  assert.ok(
+    hosts.some((host) => host === 'freesound.org'),
+    'credits must link the source recording',
+  );
 
   await assert.rejects(read('public/audio/CREDITS.md'), 'credits should not ship to the site');
 });
