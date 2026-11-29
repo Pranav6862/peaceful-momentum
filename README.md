@@ -1,46 +1,57 @@
-# Petals
+<div align="center">
 
-A calm, local-first task manager. Tasks stay in your browser; there is no account,
-no server, and no tracking.
+# 🌸 Petals
 
-**Live: [peaceful-momentum.vercel.app](https://peaceful-momentum.vercel.app)**
+**A calm, local-first task manager.**
 
----
+No account. No server. No tracking.<br>
+Your tasks stay in your browser, on your device.
 
-## Overview
+<br>
 
-Petals is a small task manager built around gentle momentum rather than deadlines.
-It gives you one quiet place to hold the day's intentions. A cherry blossom tree
-blooms as you finish tasks and resets each morning, so progress feels like a
-garden instead of a backlog.
+[**Open Petals →**](https://peaceful-momentum.vercel.app)
 
-The app is a fully static React bundle. Every task, setting, and preference is
-stored in `localStorage` on the device you use. Nothing is uploaded, and two
-devices never see each other's tasks.
+<br>
 
----
+`React` · `TypeScript` · `Vite` · `Tailwind` · `Framer Motion`
 
-## Features
-
-| Feature | What it does |
-| --- | --- |
-| **Priority flow** | Tasks order themselves from urgent to light |
-| **Living tree** | Blooms as you complete tasks, resets daily |
-| **Daily check-in** | At a time you choose, Petals asks what to do with unfinished tasks: carry, delay, or release |
-| **Task lifespan** | Expire a task after 1 day, 3 days, a week, or a custom span |
-| **Forgotten drawer** | Expired and archived tasks rest here; nothing is hard-deleted |
-| **Energy tags** | Label a task by the energy it needs, not only by priority |
-| **Momentum streak** | A gentle count of the days you showed up |
-| **Backups** | Export and restore a JSON file you own |
-| **Optional sound** | Quiet click and completion sounds, off by default |
-| **Dark mode and larger text** | Both respect your choice and persist locally |
-| **Installable** | Add to home screen; works offline through a service worker |
+</div>
 
 ---
 
-## Getting started
+<br>
 
-Requires Node 22 or newer.
+> *One thing at a time, gently.*
+
+Petals is a small task manager built around **gentle momentum** rather than deadlines.
+It gives you one quiet place to hold the day's intentions.
+
+A cherry blossom tree blooms as you finish tasks and starts bare again each morning,
+so progress feels like a garden instead of a backlog.
+
+<br>
+
+## ✨ What it does
+
+| | Feature | |
+|:--|:--|:--|
+| 🌸 | **Living tree** | Blooms as you complete tasks, resets each morning |
+| 🌱 | **Priority flow** | High tasks sit first; low ones rest at the bottom, softer |
+| 🍃 | **Daily check-in** | At a time you choose, Petals asks what to do with unfinished tasks |
+| ⏳ | **Task lifespan** | Let a task expire after a day, three days, a week, or a span you set |
+| 🗂️ | **Forgotten drawer** | Expired and archived tasks wait here — restorable, never silently lost |
+| ⚡ | **Energy tags** | Label a task by the energy it needs, not only by priority |
+| 🔥 | **Momentum streak** | A gentle count of the days you showed up, not tasks you finished |
+| 💾 | **Backups** | Export and restore a JSON file you own |
+| 🔉 | **Optional sound** | Quiet click and completion sounds, off by default |
+| 🌙 | **Dark mode & larger text** | Both remember your choice |
+| 📱 | **Installable** | Add to your home screen; works offline |
+
+<br>
+
+## 🚀 Getting started
+
+Requires **Node 22** or newer.
 
 ```bash
 npm install
@@ -49,112 +60,99 @@ npm run build    # production bundle in dist/
 npm run preview  # serve the built bundle
 ```
 
-### Tests
+### Checks
 
 ```bash
-node --test tests/*.test.mjs
+node --test tests/*.test.mjs   # 78 tests
+npx tsc --noEmit               # type check
 ```
 
-The suite covers backup validation and restore, task lifespan and expiry, the
-daily check-in time, click sounds, service worker behaviour, search metadata,
-input limits, and performance guards. It runs against the TypeScript sources
-directly, with no build step.
+The suite runs against the TypeScript sources directly — no build step. It covers
+task lifespan and expiry, backup validation and restore, the daily check-in time,
+the service worker and offline shell, task input behaviour, icon and manifest
+correctness, search metadata, input limits, and performance guards.
 
-### Type checking
+<br>
 
-```bash
-npx tsc --noEmit
-```
+## 🧭 How it works
 
----
+**Adding a task.** Type it, then optionally set a priority, an energy tag, and a
+lifespan. Text is capped at 500 characters and the list at 2,000 tasks, so storage
+cannot quietly fill up and fail.
 
-## How it works
+**The tree.** Bare each morning. Every completed task grows it a little. The streak
+counts the days you showed up.
 
-**Adding a task.** Type the task, then optionally set a priority, an energy tag,
-and a lifespan. Text is capped at 500 characters and the list at 2,000 tasks so
-storage cannot fill up and fail silently.
+**The daily check-in.** At the time you choose, Petals asks what to do with anything
+unfinished — carry it, delay it, archive it, or let it go. Nothing is discarded
+without your say.
 
-**Priority.** High tasks sit first, low tasks rest at the bottom in a softer tone.
+**The forgotten drawer.** Expired and archived tasks wait here. Restore them, or
+delete them for good.
 
-**The tree.** Starts bare each morning. Each completed task grows it a little.
-The streak counts days you showed up, not tasks you finished.
+<br>
 
-**Daily reset.** At the check-in time you choose, Petals asks what to do with
-anything unfinished. Nothing is discarded without your say.
+## 🔒 Privacy
 
-**The forgotten drawer.** Archived and expired tasks wait here. You can restore
-them or remove them for good.
+Petals has no accounts and no server — so there is no user database to breach.
 
----
+Every task, setting, and preference lives in `localStorage` on your device. Nothing
+is uploaded, and two devices never see each other's tasks.
 
-## Tech stack
+Because of that, **your data is only as safe as your browser.** Clearing site data
+removes your tasks. Keep a backup if the list matters to you.
 
-- **React 19** with TypeScript
-- **Vite 8** for the build, `vite-plugin-singlefile` to inline the bundle
-- **Tailwind CSS 4**
-- **Framer Motion** for animation
-- **Vercel** for hosting
-
-The build produces a single HTML file, which keeps first load to one request.
-
----
-
-## Performance notes
-
-Continuous motion is the expensive part of this kind of interface, especially on
-phones. Petals therefore treats two conditions as **calm mode**:
-
-- the operating system's "reduce motion" setting is on, or
-- the viewport is 640 px wide or narrower
-
-In calm mode the tree is drawn once and left still: ambient petals, endless sway,
-and path-drawing tweens are skipped. Desktop keeps the full animation. The 1.8 MB
-ambience track is also excluded from service worker install, so it is only
-downloaded if someone actually opens Quiet soundscape.
-
----
-
-## Privacy and security
-
-Petals has no accounts and no server, so there is no user database to breach.
-
-- [`SECURITY.md`](./SECURITY.md) — what is protected, the honest limits, and how to report a vulnerability privately
+- [`SECURITY.md`](./SECURITY.md) — what is protected, the honest limits, and private reporting
 - [`/privacy.html`](https://peaceful-momentum.vercel.app/privacy.html) — the user-facing privacy page
-- **Dependabot** — weekly dependency and action updates
-- **CodeQL** — static analysis on every push and pull request
-- **CI** — dependency audit, type check, full test suite, build, and a credential scan
 
 Report security issues through the repository's **Security** tab, not a public issue.
 
----
+<br>
 
-## Configuration
+## 🛠️ Tech
 
-Both variables are optional. Set them in the hosting provider's dashboard and
-redeploy. Anything prefixed `VITE_` is embedded in the public bundle, so **never**
-put a key, secret, or password in one.
+| | |
+|:--|:--|
+| **React 19** + TypeScript | UI |
+| **Vite 8** + `vite-plugin-singlefile` | Build — inlines everything into one HTML file |
+| **Tailwind CSS 4** | Styling |
+| **Framer Motion** | Animation |
+| **Vercel** | Hosting |
 
-| Variable | Effect when set |
-| --- | --- |
-| `VITE_SUPPORT_URL` | Overrides the support link. The app already defaults to the project's Razorpay page, so this is only needed to point somewhere else. |
-| `VITE_SUPPORT_PAYPAL_URL` | Unused while a support link already exists; reserved for a separate international page. |
+The whole app ships as a **single HTML file** — one request, cached by a service
+worker, so it opens instantly and keeps working offline.
 
-Both are validated as public HTTPS URLs. An invalid value is ignored rather than
-rendered, so a bad setting cannot produce a broken link.
+### On motion
 
----
+Continuous animation is the expensive part of an interface like this, especially on
+phones. Petals treats two conditions as **calm mode**:
 
-## Deployment
+- your operating system's *reduce motion* setting is on, or
+- the viewport is **640 px** wide or narrower
+
+In calm mode the tree is drawn once and left still — ambient petals, endless sway,
+and path-drawing tweens are skipped. Desktop keeps the full animation.
+
+<br>
+
+## 🚢 Deployment
 
 Push to `main` and Vercel builds and deploys automatically. Security headers,
-including a strict Content-Security-Policy, are defined in [`vercel.json`](./vercel.json).
+including a strict Content-Security-Policy, live in [`vercel.json`](./vercel.json).
 
----
+`main` is protected: changes land through a pull request, and four checks must pass
+before merging — CodeQL, static analysis, the test suite, and the Vercel build.
 
-## License
+<br>
+
+## 📄 License
 
 See [LICENSE](./LICENSE).
 
----
+<br>
+
+<div align="center">
 
 *Show up gently. That's enough.*
+
+</div>
