@@ -15,7 +15,7 @@ export function getSupportUrl(value: unknown): string | null {
   }
 }
 
-export type SupportLink = { key: 'india' | 'international'; label: string; url: string };
+export type SupportLink = { key: 'india' | 'international'; url: string };
 
 /**
  * Two separate links, because the two providers serve different supporters:
@@ -30,14 +30,14 @@ export function getSupportLinks(env: {
   const links: SupportLink[] = [];
 
   const india = getSupportUrl(env.india);
-  if (india) links.push({ key: 'india', label: 'UPI or card (India)', url: india });
+  if (india) links.push({ key: 'india', url: india });
 
   const international = getSupportUrl(env.international);
-  if (international) links.push({ key: 'international', label: 'PayPal (international)', url: international });
+  if (international) links.push({ key: 'international', url: international });
 
   if (links.length === 0) {
     const legacy = getSupportUrl(env.legacy);
-    if (legacy) links.push({ key: 'india', label: 'Support me ☺️', url: legacy });
+    if (legacy) links.push({ key: 'india', url: legacy });
   }
 
   return links;
