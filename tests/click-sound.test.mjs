@@ -1,30 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playGentleClick, stopGentleClicks } from '../src/utils/clickSound.ts';
+import { preloadGentleClicks, playGentleClick, stopGentleClicks } from '../src/utils/clickSound.ts';
 
-test('playback starts immediately on the user gesture at six percent volume', async () => {
-  const OriginalAudio = globalThis.Audio;
-  const players = [];
-  globalThis.Audio = class {
-    constructor(url) { this.url = url; this.volume = 1; players.push(this); }
-    pause() {}
-    play() { this.started = true; return Promise.resolve(); }
+test('uses one Web Audio context and starts sound at six percent volume', async () => {
+  const oldContext = globalThis.AudioContext, oldFetch = globalThis.fetch;
+  const contexts = [], sources = [], gains = [];
+  globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+  globalThis.AudioContext = class {
+    constructor() { this.state = 'suspended'; this.destination = {}; contexts.push(this); }
+    resume() { this.state = 'running'; this.resumed = true; return Promise.resolve(); }
+    decodeAudioData() { return Promise.resolve({}); }
+    createBufferSource() { const source = { connect() {}, start() { this.started = true; }, stop() {}, disconnect() {} }; sources.push(source); return source; }
+    createGain() { const gain = { gain: { value: 1 }, connect() {}, disconnect() {} }; gains.push(gain); return gain; }
+    close() { this.state = 'closed'; return Promise.resolve(); }
   };
   try {
-    const result = playGentleClick('click');
-    assert.equal(players[0].started, true);
-    assert.ok(Math.abs(players[0].volume - 0.06) < 1e-9);
-    assert.equal(await result, true);
-    stopGentleClicks();
-  } finally { globalThis.Audio = OriginalAudio; }
+    preloadGentleClicks();
+    const first = playGentleClick('click');
+    assert.equal(contexts[0].resumed, true);
+    assert.equal(await first, true);
+    assert.equal(sources[0].started, true);
+    assert.equal(gains[0].gain.value, 0.06);
+    assert.equal(await playGentleClick('click'), true);
+    assert.equal(contexts.length, 1);
+  } finally { stopGentleClicks(); globalThis.AudioContext = oldContext; globalThis.fetch = oldFetch; }
 });
 
-test('blocked playback is reported instead of breaking the app', async () => {
-  const OriginalAudio = globalThis.Audio;
-  globalThis.Audio = class {
-    pause() {}
-    play() { return Promise.reject(new Error('Blocked')); }
-  };
+test('unavailable audio is reported without breaking the app', async () => {
+  const oldContext = globalThis.AudioContext;
+  globalThis.AudioContext = class { constructor() { throw new Error('Unavailable'); } };
   try { assert.equal(await playGentleClick('complete'), false); }
-  finally { stopGentleClicks(); globalThis.Audio = OriginalAudio; }
+  finally { stopGentleClicks(); globalThis.AudioContext = oldContext; }
 });

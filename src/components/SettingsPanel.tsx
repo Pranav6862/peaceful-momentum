@@ -248,11 +248,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   whileTap={{ scale: 0.9 }}
                   onClick={onClose}
                   aria-label="Close settings"
-                  className={`w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    darkMode ? 'hover:bg-[#2a2a3e] text-slate-400' : 'hover:bg-rose-50 text-slate-400'
+                  className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    darkMode ? 'hover:bg-[#2a2a3e] text-slate-300' : 'hover:bg-rose-50 text-slate-600'
                   }`}
                 >
-                  ×
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                 </motion.button>
               </div>
             </div>
