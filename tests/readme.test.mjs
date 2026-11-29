@@ -77,7 +77,7 @@ test('the README banner points at a tracked image that GitHub can serve', async 
 
 test('the README numbers match the code they describe', async () => {
   // A stats block that silently drifts is worse than no stats block.
-  const { readdir, stat } = await import('node:fs/promises');
+  const { readdir } = await import('node:fs/promises');
   const { gzipSync } = await import('node:zlib');
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 
@@ -112,9 +112,10 @@ test('the README numbers match the code they describe', async () => {
   claim('runtime deps', Object.keys(pkg.dependencies).length);
 
   // The bundle figures only exist after a build, so skip when dist is absent.
-  const built = await stat('dist/index.html').catch(() => null);
-  if (built) {
-    const html = await readFile('dist/index.html', 'utf8');
+  // Read once and test the content: stat-then-read would leave a window in
+  // which the file could change between the two calls.
+  const html = await readFile('dist/index.html', 'utf8').catch(() => null);
+  if (html) {
     const gz = gzipSync(Buffer.from(html)).length;
     const dep = new RegExp('^\\s*1 HTML file\\s+(\\d+) KB gzipped', 'm').exec(
       readme,
