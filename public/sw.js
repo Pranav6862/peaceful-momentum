@@ -1,5 +1,5 @@
 // Keep the offline cache limited to Petals' own public, static resources.
-const CACHE = 'petals-v21';
+const CACHE = 'petals-v22';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -11,7 +11,7 @@ const PRECACHE = [
   '/web-app-manifest-512x512.png',
   '/site.webmanifest',
   '/audio/soft-key-v2.wav',
-  '/audio/dreamy-complete-clear.mp3',
+  '/audio/soft-bloom.mp3',
 ];
 // Large and optional: cached only after it has actually been requested once,
 // so install stays small and mobile data is not spent on unused ambience.
