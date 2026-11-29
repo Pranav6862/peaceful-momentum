@@ -62,7 +62,9 @@ test('offline shell works and error responses are not cached', async () => {
   let install;
   listeners.install({ waitUntil: (promise) => { install = promise; } });
   await install;
-  const req = request('https://petals.example/');
+  // Use a cached-but-not-cache-first asset so this keeps exercising the
+  // revalidating branch; the shell itself is cache-first (tested below).
+  const req = request('https://petals.example/audio/soft-key-v2.wav');
   let response;
   listeners.fetch({ request: req, respondWith: (promise) => { response = promise; } });
   assert.equal(await response, 'offline shell');
@@ -70,4 +72,37 @@ test('offline shell works and error responses are not cached', async () => {
   listeners.fetch({ request: req, respondWith: (promise) => { response = promise; } });
   assert.equal((await response).status, 500);
   assert.equal(stored.get(req.url), 'offline shell');
+});
+
+test('the app shell is answered from the cache without waiting for the network', async () => {
+  const { listeners, stored } = await setup();
+  let install;
+  listeners.install({ waitUntil: (promise) => { install = promise; } });
+  await install;
+
+  const req = request('https://petals.example/');
+  assert.ok(stored.has('https://petals.example/'), 'shell must be precached');
+
+  // The network stays offline: a network-first shell would throw here.
+  let response;
+  listeners.fetch({ request: req, respondWith: (promise) => { response = promise; } });
+  assert.equal(await response, 'offline shell');
+});
+
+test('a stale shell is refreshed in the background after being served', async () => {
+  const { listeners, stored, setNetwork } = await setup();
+  let install;
+  listeners.install({ waitUntil: (promise) => { install = promise; } });
+  await install;
+
+  setNetwork(async () => ({ ok: true, status: 200, clone() { return 'fresh shell'; } }));
+  const req = request('https://petals.example/');
+  let response;
+  listeners.fetch({ request: req, respondWith: (promise) => { response = promise; } });
+
+  // The user gets the cached copy immediately...
+  assert.equal(await response, 'offline shell');
+  // ...and the new one is stored for next time.
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(stored.get('https://petals.example/'), 'fresh shell');
 });

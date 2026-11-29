@@ -44,15 +44,10 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
   const [customUnit, setCustomUnit] = useState<'minutes' | 'hours' | 'days'>('days');
   const [lifespanError, setLifespanError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const pointerChoice = useRef(false);
 
-  // Keep typing and Enter convenient after a mouse choice without stealing
-  // focus from keyboard or touch users navigating the controls.
-  const rememberPointer = (event: React.PointerEvent) => { pointerChoice.current = event.pointerType === 'mouse'; };
-  const returnToInputAfterMouse = () => {
-    if (pointerChoice.current && text.trim()) inputRef.current?.focus({ preventScroll: true });
-    pointerChoice.current = false;
-  };
+  // Choosing a priority, energy tag or lifespan must leave focus where the
+  // user put it. Pulling focus back to the text field made the panel feel like
+  // it reset, and on touch it dismissed the controls mid-selection.
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,10 +68,16 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
       customLifespanMinutes: lifespan === 'custom' && customUnit !== 'days' ? minutes : undefined,
     });
     setText('');
+    // Collapse the panel once the task is added. It comes back on the next
+    // keystroke (see the input's onChange): focus never leaves the field on
+    // Enter, so onFocus alone would never fire again and the categories for
+    // the next task would be unreachable.
     setExpanded(false);
     setEnergyTag(null);
     setPriority('medium');
     setLifespan('none');
+    setLifespanError('');
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const bg = darkMode
@@ -100,11 +101,9 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
         <motion.button
           type="button"
           className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989]"
-          onPointerDown={rememberPointer}
           onClick={() => {
             const idx = PRIORITIES.indexOf(priority);
             setPriority(PRIORITIES[(idx + 1) % PRIORITIES.length]);
-            returnToInputAfterMouse();
           }}
           aria-label={`Priority: ${priority}. Change priority`}
           title="Cycle priority"
@@ -119,7 +118,12 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
           aria-label="New task"
           value={text}
           maxLength={MAX_TASK_TEXT}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            // Open the panel from typing, not just focus: after adding a task
+            // the field keeps focus, so onFocus cannot fire again for it.
+            if (e.target.value.trim()) setExpanded(true);
+          }}
           onFocus={() => setExpanded(true)}
           placeholder="What's gently on your mind…"
           className={`flex-1 min-w-0 text-[18px] font-normal leading-relaxed outline-none placeholder:italic ${darkMode ? 'placeholder:text-[#b8aeb8]' : 'placeholder:text-[#897b80]'} ${inputBg} ${textColor}`}
@@ -165,8 +169,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       key={p}
                       type="button"
                       whileTap={{ scale: 0.92 }}
-                      onPointerDown={rememberPointer}
-                      onClick={() => { setPriority(p); returnToInputAfterMouse(); }}
+                                  onClick={() => { setPriority(p); }}
                       aria-pressed={priority === p}
                       className={`flex items-center min-h-11 gap-1.5 px-3 py-1 rounded-xl capitalize text-[16px] font-normal border transition-colors [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         priority === p ? pillActive : `${pillBg} ${pillInactive}`
@@ -192,8 +195,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       key={tag}
                       type="button"
                       whileTap={{ scale: 0.92 }}
-                      onPointerDown={rememberPointer}
-                      onClick={() => { setEnergyTag(energyTag === tag ? null : tag); returnToInputAfterMouse(); }}
+                                  onClick={() => { setEnergyTag(energyTag === tag ? null : tag); }}
                       aria-pressed={energyTag === tag}
                       className={`min-h-11 px-2.5 py-1 rounded-xl text-[16px] font-normal border transition-colors [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         energyTag === tag ? pillActive : `${pillBg} ${pillInactive}`
@@ -215,8 +217,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       key={ls.value}
                       type="button"
                       whileTap={{ scale: 0.92 }}
-                      onPointerDown={rememberPointer}
-                      onClick={() => { setLifespan(ls.value); returnToInputAfterMouse(); }}
+                                  onClick={() => { setLifespan(ls.value); }}
                       aria-pressed={lifespan === ls.value}
                       className={`min-h-11 px-2.5 py-1 rounded-xl text-[16px] font-normal border transition-colors [font-family:'Crimson_Pro',serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${
                         lifespan === ls.value ? pillActive : `${pillBg} ${pillInactive}`
@@ -245,7 +246,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({ onAdd, darkMode }) => {
                       onChange={(e) => { setCustomAmount(e.target.value); setLifespanError(''); }}
                       className={`w-20 min-h-11 rounded-xl border px-3 text-[16px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${darkMode ? 'bg-[#302b37] border-[#514650] text-[#f0e9ed]' : 'bg-[#faf6f5] border-[#e6dbdc] text-[#51494d]'}`}
                     />
-                    <select aria-label="Lifespan unit" value={customUnit} onPointerDown={rememberPointer} onKeyDown={() => { pointerChoice.current = false; }} onChange={(e) => { setCustomUnit(e.target.value as 'minutes' | 'hours' | 'days'); setLifespanError(''); returnToInputAfterMouse(); }}
+                    <select aria-label="Lifespan unit" value={customUnit} onChange={(e) => { setCustomUnit(e.target.value as 'minutes' | 'hours' | 'days'); setLifespanError(''); }}
                       className={`min-h-11 rounded-xl border px-3 text-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a17989] ${darkMode ? 'bg-[#302b37] border-[#514650] text-[#f0e9ed]' : 'bg-[#faf6f5] border-[#e6dbdc] text-[#51494d]'}`}>
                       <option value="minutes">Minutes</option>
                       <option value="hours">Hours</option>
