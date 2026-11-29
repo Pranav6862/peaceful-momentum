@@ -5,11 +5,13 @@
 <h3 align="center">A calm, simple to-do list.</h3>
 
 <p align="center">
-  <sub>Tasks live in your browser — no account, no server, no tracking.</sub>
+  <sub>Being consistent beats being perfect.</sub>
 </p>
 
 <p align="center">
   <a href="https://peaceful-momentum.vercel.app"><b>Open Petals →</b></a>
+  &nbsp;·&nbsp;
+  <sub>no account · no server · no tracking</sub>
 </p>
 
 <br>
@@ -18,41 +20,44 @@ Petals is a small task manager built around gentle momentum rather than
 deadlines. A cherry blossom tree blooms as you complete tasks and starts bare
 again each morning, so progress reads like a garden instead of a backlog.
 
-The repository is **Peaceful Momentum**; the app on screen is **Petals**. One
+The repository is **Peaceful Momentum**. The app on screen is **Petals**. One
 project, two names.
 
 ---
 
 ## What it is
 
-Add a task. Give it a priority, an energy tag and a lifespan if you want to.
+Add a task. Give it a priority, an energy tag or a lifespan if you want to.
 Check it off, and the tree grows a little.
 
-Nothing else. There are no projects, no boards, no labels to maintain. The list
-is built for days when a full task manager feels like one more thing to manage.
+Nothing else. No projects, no boards, no labels to keep tidy. It is built for
+the days when a full task manager feels like one more thing to manage.
 
 Every task, setting and preference is stored in `localStorage` on your own
-device. Nothing is uploaded, and two devices never see each other's tasks.
+device — no account, no server, no tracking. Nothing is uploaded, and two
+devices never see each other's tasks.
 
 ## Features
 
-**Living tree** — grows as you complete tasks, bare again each morning.
+**Living tree** — grows as you complete tasks, bare again each morning
 
-**Priority flow** — high tasks sit first; low ones rest at the bottom in a softer tone.
+**Priority flow** — high tasks sit first; low ones rest at the bottom, softer
 
-**Optional detail** — a priority, an energy tag and a lifespan, per task, when you want them.
+**Energy tags** — mark a task by the kind of effort it asks for, not just rank
 
-**Daily check-in** — at a time you choose, Petals asks what to do with anything unfinished.
+**Task lifespan** — let a task live an hour, a day, a week, or as long as you like
 
-**Forgotten drawer** — expired and archived tasks wait here, restorable or removable.
+**Daily check-in** — at a time you choose, Petals asks what to do with anything unfinished
 
-**Momentum streak** — counts the days you showed up, not the tasks you finished.
+**Forgotten drawer** — expired and archived tasks wait here, restorable or removable
 
-**Backups** — export and restore a JSON file you own.
+**Momentum streak** — counts the days you showed up, not the tasks you finished
 
-**Installable** — add it to your home screen; it works offline through a service worker.
+**Backups** — export and restore a JSON file you own
 
-**Dark mode and larger text** — both remember your choice.
+**Installable** — add it to your home screen; it works offline
+
+**Dark mode and larger text** — both remember your choice
 
 ## Getting started
 
@@ -77,7 +82,7 @@ and manifest correctness, search metadata, input limits and performance guards.
 
 ## How it works
 
-**Adding a task.** Type it, then expand the options if you want a priority, an
+**Adding a task.** Type it, then open the options if you want a priority, an
 energy tag and a lifespan. Text is capped at 500 characters and the list at
 2,000 tasks, so storage cannot quietly fill up and fail.
 
@@ -109,7 +114,7 @@ sway and path-drawing tweens are skipped. Desktop keeps the full animation.
 
 ## Privacy
 
-Petals is local-first, and has no accounts and no server, so there is no user
+Petals is local-first, with no accounts and no server, so there is no user
 database to breach.
 
 Every task and setting lives in `localStorage` on your device. Because of that,
