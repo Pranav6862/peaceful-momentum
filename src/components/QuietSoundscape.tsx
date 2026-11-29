@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-// A quiet field recording, CC0 licensed. See public/audio/CREDITS.md.
+// A quiet field recording, CC0 licensed. See CREDITS.md.
 export function useQuietSoundscape() {
   const context = useRef<AudioContext | null>(null);
   const output = useRef<GainNode | null>(null);

@@ -1,4 +1,4 @@
-// Short CC0 interface sounds, credited in public/audio/CREDITS.md.
+// Short CC0 interface sounds, credited in CREDITS.md.
 // Web Audio avoids starting a separate media player for every tap.
 const urls = { click: '/audio/soft-key-v2.wav', complete: '/audio/dreamy-complete-clear.mp3' } as const;
 type SoundKind = keyof typeof urls;

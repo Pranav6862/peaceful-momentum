@@ -52,9 +52,8 @@ test('the README links to the live app and the security policy', async () => {
   assert.match(readme, /LICENSE/);
 });
 
-test('the README keeps the calm voice', async () => {
-  // The tone is part of the product. A README that reads like a spec sheet
-  // misrepresents the app.
-  assert.match(readme, /Show up gently/, 'keeps the closing line');
-  assert.match(readme, /No account\. No server\. No tracking\./);
+test('the README states the core promise plainly', async () => {
+  // The no-account, no-server claim is the product. It should not be buried.
+  assert.match(readme, /no account, no\s+server, no tracking/i);
+  assert.match(readme, /local-first/i);
 });
