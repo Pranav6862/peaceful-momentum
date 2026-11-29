@@ -30,19 +30,71 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Petals" />
 
-    <title>Petals — A Calm, Simple To-Do List</title>
+    <title>Petals — A Calm, Simple To-Do List (Peaceful Momentum)</title>
+
+    <!-- Branding.
+         The site is named Petals and lives at peaceful-momentum.vercel.app, so
+         searching for either name should reach it. Both are declared together
+         here and in the structured data below; Google derives the site name
+         from these signals and needs them to agree. -->
+    <meta name="application-name" content="Petals" />
     <link rel="canonical" href="https://peaceful-momentum.vercel.app/" />
+    <!-- Structured data.
+         WebSite carries the brand: Google reads its name here to decide what
+         to print above search results, and alternateName is where the other
+         name for this app lives. WebApplication describes what the app is.
+         Every value is checkable against the app itself: it is free, it runs
+         in a browser, and it needs no account. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Petals",
-        "url": "https://peaceful-momentum.vercel.app/",
-        "description": "A calm, simple to-do list. No account needed; your tasks stay on your device.",
-        "applicationCategory": "ProductivityApplication",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires JavaScript",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://peaceful-momentum.vercel.app/#website",
+            "url": "https://peaceful-momentum.vercel.app/",
+            "name": "Petals",
+            "alternateName": [
+              "Peaceful Momentum",
+              "Petals Peaceful Momentum",
+              "peaceful-momentum.vercel.app"
+            ],
+            "description": "A calm, simple to-do list for gentle, steady progress. No account needed; tasks stay on your device.",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://peaceful-momentum.vercel.app/#creator"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://peaceful-momentum.vercel.app/#app",
+            "name": "Petals",
+            "alternateName": "Peaceful Momentum",
+            "url": "https://peaceful-momentum.vercel.app/",
+            "description": "A calm, minimal to-do list built around gentle momentum. Add a task, give it a priority or energy tag, and watch a cherry blossom tree bloom as you complete things. Tasks are stored in your browser, so there is no account, no server and no tracking.",
+            "applicationCategory": "ProductivityApplication",
+            "applicationSubCategory": "To-do list",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            },
+            "featureList": "Local-first task storage, priority flow, energy tags, task lifespan, momentum streak, daily check-in, backups, offline support",
+            "screenshot": "https://peaceful-momentum.vercel.app/og-image.png"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://peaceful-momentum.vercel.app/#creator",
+            "name": "Pranav",
+            "url": "https://github.com/Pranav6862",
+            "sameAs": [
+              "https://github.com/Pranav6862/peaceful-momentum"
+            ]
+          }
+        ]
       }
     </script>
 
@@ -55,6 +107,39 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" fetchpriority="low" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" fetchpriority="low" />
     <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Boot state.
+         Shown only until React mounts, then removed along with the fallback
+         markup at the end of the body. It mirrors the app's own palette and
+         type so the first paint is the same soft page it has always been,
+         rather than a flash of unstyled text. Scoped to the direct child of
+         #root, so it cannot affect anything the app renders. -->
+    <style>
+      html { background: #fdf8f8; }
+      #root > main {
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 12vh 24px 72px;
+        color: #47404a;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      #root > main h1 {
+        margin: 0 0 20px;
+        font-family: 'Crimson Pro', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(28px, 6vw, 36px);
+        line-height: 1.15;
+      }
+      #root > main p { margin: 0 0 14px; max-width: 60ch; }
+      #root > main a { color: #865e70; text-underline-offset: 4px; }
+      @media (prefers-color-scheme: dark) {
+        html { background: #0f0f1a; }
+        #root > main { color: #f1e9ed; }
+        #root > main a { color: #e0b3c5; }
+      }
+    </style>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,8 +155,39 @@
   </head>
 
   <body>
-    <noscript>Petals is a calm to-do list that keeps tasks on your device. Enable JavaScript to use the app. <a href="/about.html">Learn about Petals</a>.</noscript>
-    <div id="root"></div>
+    <!-- Everything below is replaced the moment the app starts.
+         Until then it is a plain description of the app, which is what a
+         crawler reads when it does not run JavaScript: a lot of them don't,
+         and Google's first pass doesn't either. It is not a hidden block and
+         it is not keyword filler; it is the app's own summary, in the app's
+         own words. No styling is attached, so the app looks exactly as it did. -->
+    <div id="root">
+      <main>
+        <h1>Petals — a calm, simple to-do list</h1>
+        <p>
+          Petals is a small to-do list built around gentle momentum rather than
+          deadlines. Add a task, give it a priority or an energy tag, and a
+          cherry blossom tree blooms as you complete things. The tree starts
+          bare each morning, so progress reads like a garden instead of a
+          backlog.
+        </p>
+        <p>
+          Tasks are stored in your browser on your own device. There is no
+          account to create, no server holding your list, and no tracking.
+          Being consistent beats being perfect.
+        </p>
+        <p>
+          <a href="/about.html">More about Petals</a> &nbsp;·&nbsp;
+          <a href="/privacy.html">Privacy</a>
+        </p>
+        <noscript>
+          <p>
+            Enable JavaScript to use the app. Until then,
+            <a href="/about.html">read about Petals</a>.
+          </p>
+        </noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

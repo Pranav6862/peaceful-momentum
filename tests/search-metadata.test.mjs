@@ -65,10 +65,85 @@ test('structured data parses and describes a free web app', async () => {
   const match = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page);
   assert.ok(match, 'expected a JSON-LD block');
   const data = JSON.parse(match[1]);
-  assert.equal(data['@type'], 'WebApplication');
-  assert.equal(data.name, 'Petals');
-  assert.equal(data.offers.price, '0');
-  assert.equal(data.url, 'https://peaceful-momentum.vercel.app/');
+
+  const nodes = data['@graph'] ?? [data];
+  const byType = (type) => nodes.find((node) => node['@type'] === type);
+
+  const app = byType('WebApplication');
+  assert.ok(app, 'expected a WebApplication node');
+  assert.equal(app.name, 'Petals');
+  assert.equal(app.offers.price, '0');
+  assert.equal(app.isAccessibleForFree, true);
+  assert.equal(app.url, 'https://peaceful-momentum.vercel.app/');
+  assert.equal(app.applicationCategory, 'ProductivityApplication');
+});
+
+test('the homepage tells search engines which names it goes by', async () => {
+  const page = await readFile('index.html', 'utf8');
+  const match = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page);
+  const nodes = JSON.parse(match[1])['@graph'];
+  const site = nodes.find((node) => node['@type'] === 'WebSite');
+
+  // Google reads WebSite.name and alternateName to decide the label above a
+  // result. The repository is called peaceful-momentum but the app is Petals,
+  // so both names have to be present or the two look like different things.
+  assert.ok(site, 'expected a WebSite node');
+  assert.equal(site.name, 'Petals');
+  assert.ok(Array.isArray(site.alternateName));
+  assert.ok(site.alternateName.includes('Peaceful Momentum'));
+
+  // The other name signals must agree with the structured data.
+  assert.match(page, /<meta property="og:site_name" content="Petals"/);
+  assert.match(page, /<title>[^<]*Petals[^<]*\(Peaceful Momentum\)[^<]*<\/title>/);
+});
+
+test('the homepage is readable without JavaScript', async () => {
+  const page = await readFile('index.html', 'utf8');
+  const root = /<div id="root">([\s\S]*?)<\/div>\s*<script/.exec(page);
+  assert.ok(root, 'expected fallback content inside #root');
+
+  const fallback = root[1];
+  const text = fallback.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // Googlebot's first pass does not run JavaScript, and many other crawlers
+  // never do. The app itself renders a greeting and an empty list, so without
+  // this the page describes nothing.
+  assert.ok(text.length > 250, `fallback is too thin: ${text.length} chars`);
+  assert.match(text, /to-do list/i);
+  assert.match(text, /cherry blossom/i);
+  assert.match(text, /no account/i);
+
+  // It must be genuinely visible text, not hidden to game a crawler.
+  assert.doesNotMatch(fallback, /display\s*:\s*none|visibility\s*:\s*hidden|hidden(?:=|\s|>)/i);
+  assert.doesNotMatch(fallback, /aria-hidden="true"\s*>/);
+
+  // And it must still reach the pages that are actually indexable.
+  assert.match(fallback, /href="\/about\.html"/);
+
+  // The app paints its own background on a div inside #root, so an unstyle
+  // fallback would flash white text on white before React mounts. The boot
+  // styles must exist and must be scoped to the fallback only.
+  assert.match(page, /#root > main/, 'expected boot styles for the fallback');
+  assert.match(page, /html \{ background: #fdf8f8; \}/);
+
+  // Boot styles must not leak into the app once it mounts: every rule has to
+  // be scoped to the fallback or to the page background.
+  const styleBlock = /<style>([\s\S]*?)<\/style>/.exec(page)[1];
+  const selectors = [...styleBlock.matchAll(/([^{}]+)\{/g)]
+    .map((match) => match[1].trim())
+    .filter((sel) => sel && !sel.startsWith('@'));
+
+  assert.ok(selectors.length > 0, 'expected boot style rules');
+  for (const selector of selectors) {
+    const each = selector.split(',').map((part) => part.trim());
+    for (const part of each) {
+      assert.match(
+        part,
+        /^(html|#root > main(?: [a-z0-9]+)?)$/,
+        `boot style leaks outside the fallback: ${part}`,
+      );
+    }
+  }
 });
 
 test('the privacy page is reachable and listed in the sitemap', async () => {
@@ -78,7 +153,7 @@ test('the privacy page is reachable and listed in the sitemap', async () => {
   const sw = await readFile('public/sw.js', 'utf8');
 
   assert.match(privacy, /<link rel="canonical" href="https:\/\/peaceful-momentum\.vercel\.app\/privacy\.html">/);
-  assert.match(privacy, /<title>Privacy — Petals<\/title>/);
+  assert.match(privacy, /<title>Privacy — Petals[^<]*<\/title>/);
   assert.match(sitemap, /<loc>https:\/\/peaceful-momentum\.vercel\.app\/privacy\.html<\/loc>/);
   // Discoverable from the About page, not orphaned.
   assert.match(about, /href="\/privacy\.html"/);
@@ -113,4 +188,42 @@ test('security headers cover the protections claimed in SECURITY.md', async () =
   assert.match(map['permissions-policy'], /camera=\(\)/);
   assert.match(map['permissions-policy'], /geolocation=\(\)/);
   assert.equal(map['cross-origin-opener-policy'], 'same-origin');
+});
+
+test('every public page names the project consistently', async () => {
+  // The site is Petals; the repository and the domain are peaceful-momentum.
+  // Google links a site to a brand using the names on the homepage, so a page
+  // that only ever says "Petals" is a different entity from the repo.
+  const pages = ['index.html', 'public/about.html', 'public/privacy.html'];
+  for (const file of pages) {
+    const html = await readFile(file, 'utf8');
+    assert.match(html, /Peaceful Momentum/, `${file} never mentions Peaceful Momentum`);
+    assert.match(html, /Petals/, `${file} never mentions Petals`);
+  }
+});
+
+test('the sitemap only lists pages that are actually built', async () => {
+  const sitemap = await readFile('public/sitemap.xml', 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  assert.ok(locs.length >= 3, 'expected the homepage and both static pages');
+
+  for (const loc of locs) {
+    const url = new URL(loc);
+    assert.equal(url.origin, 'https://peaceful-momentum.vercel.app');
+    const file = url.pathname === '/' ? 'index.html' : `public${url.pathname}`;
+    // A sitemap entry for a missing file is a soft 404 in Search Console.
+    await assert.doesNotReject(readFile(file, 'utf8'), `sitemap lists a missing page: ${loc}`);
+  }
+});
+
+test('the sitemap does not claim a future modification date', async () => {
+  const sitemap = await readFile('public/sitemap.xml', 'utf8');
+  const dates = [...sitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
+  assert.ok(dates.length > 0);
+
+  const today = new Date().toISOString().slice(0, 10);
+  for (const date of dates) {
+    assert.ok(date <= today, `lastmod ${date} is in the future; that is a false signal`);
+  }
 });
