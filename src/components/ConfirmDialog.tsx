@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -82,61 +82,65 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     : 'bg-[#fbe9ec] border-[#e7bfc7] text-[#8a4655] hover:bg-[#f7dde2]';
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[60] flex items-center justify-center px-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="confirm-title"
-      aria-describedby="confirm-description"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
-    >
-      {/* Backdrop. Clicking outside cancels, never confirms. */}
-      <div
-        className="absolute inset-0"
-        style={{ background: 'rgba(0,0,0,0.32)', backdropFilter: 'blur(3px)' }}
-        onClick={onCancel}
-      />
-
+    <AnimatePresence>
+      {isOpen && (
       <motion.div
-        ref={panelRef}
-        className={`relative w-full max-w-[22rem] rounded-2xl border p-5 shadow-2xl ${panelBg}`}
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 8 }}
-        transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+        className="fixed inset-0 z-[60] flex items-center justify-center px-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-description"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
       >
-        <h2
-          id="confirm-title"
-          className={`text-[19px] font-normal leading-snug ${titleInk}`}
-          style={{ fontFamily: 'Crimson Pro, serif' }}
-        >
-          {title}
-        </h2>
-        <p id="confirm-description" className={`text-[14px] leading-relaxed mt-2 ${bodyInk}`}>
-          {description}
-        </p>
+        {/* Backdrop. Clicking outside cancels, never confirms. */}
+        <div
+          className="absolute inset-0"
+          style={{ background: 'rgba(0,0,0,0.32)', backdropFilter: 'blur(3px)' }}
+          onClick={onCancel}
+        />
 
-        <div className="flex gap-2 mt-5">
-          <button
-            ref={cancelRef}
-            type="button"
-            onClick={onCancel}
-            className={`flex-1 min-h-11 rounded-xl border text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${quietButton}`}
+        <motion.div
+          ref={panelRef}
+          className={`relative w-full max-w-[22rem] rounded-2xl border p-5 shadow-2xl ${panelBg}`}
+          initial={{ opacity: 0, scale: 0.96, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.97, y: 8 }}
+          transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+        >
+          <h2
+            id="confirm-title"
+            className={`text-[19px] font-normal leading-snug ${titleInk}`}
+            style={{ fontFamily: 'Crimson Pro, serif' }}
           >
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`flex-1 min-h-11 rounded-xl border text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${destructive ? dangerButton : quietButton}`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
+            {title}
+          </h2>
+          <p id="confirm-description" className={`text-[14px] leading-relaxed mt-2 ${bodyInk}`}>
+            {description}
+          </p>
+
+          <div className="flex gap-2 mt-5">
+            <button
+              ref={cancelRef}
+              type="button"
+              onClick={onCancel}
+              className={`flex-1 min-h-11 rounded-xl border text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${quietButton}`}
+            >
+              {cancelLabel}
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              className={`flex-1 min-h-11 rounded-xl border text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${destructive ? dangerButton : quietButton}`}
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

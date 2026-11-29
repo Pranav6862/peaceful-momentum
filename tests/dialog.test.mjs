@@ -52,3 +52,27 @@ test('the drawer asks before deleting anything', async () => {
   // The count and wording adapt to one task versus many.
   assert.match(drawer, /tasks\.length === 1 \? 'task' : 'tasks'/);
 });
+
+test('the dialog renders nothing until it is opened', async () => {
+  const dialog = await readFile('src/components/ConfirmDialog.tsx', 'utf8');
+
+  // Regression guard: the first version ignored isOpen entirely, so the
+  // "Delete this task for good?" card appeared the moment the drawer opened.
+  assert.match(dialog, /\{isOpen && \(/, 'must be gated behind isOpen');
+  assert.match(dialog, /<AnimatePresence>/, 'needs AnimatePresence so the exit animation runs');
+
+  // The JSX between the gate and the panel must be inside it: the motion.div
+  // carrying role="dialog" has to come after the isOpen check.
+  const gateIndex = dialog.indexOf('{isOpen && (');
+  const roleIndex = dialog.indexOf('role="dialog"');
+  assert.ok(gateIndex > -1 && roleIndex > gateIndex, 'the dialog markup must sit inside the isOpen gate');
+});
+
+test('the dialog markup is balanced', async () => {
+  const dialog = await readFile('src/components/ConfirmDialog.tsx', 'utf8');
+  const open = (dialog.match(/<motion\.div/g) ?? []).length;
+  const close = (dialog.match(/<\/motion\.div>/g) ?? []).length;
+  assert.equal(open, close, 'unbalanced motion.div tags');
+  assert.equal((dialog.match(/<AnimatePresence>/g) ?? []).length, 1);
+  assert.equal((dialog.match(/<\/AnimatePresence>/g) ?? []).length, 1);
+});
