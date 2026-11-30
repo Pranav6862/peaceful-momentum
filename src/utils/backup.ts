@@ -1,6 +1,8 @@
 import type { AppSettings, Task } from '../types';
 import { MAX_BACKUP_TASKS, MAX_TASK_TEXT } from './limits.ts';
 
+// The `app` marker stays "Petals": it is the value written into every
+// backup file already exported, and changing it would reject them all.
 export interface PetalsBackup {
   app: 'Petals';
   version: 1;
@@ -62,7 +64,7 @@ export function parseBackup(text: string): PetalsBackup {
       value.tasks.length > MAX_BACKUP_TASKS ||
       !value.tasks.every(validTask) || !validSettings(value.settings) ||
       new Set(value.tasks.map((task: Task) => task.id)).size !== value.tasks.length) {
-    throw new Error('This is not a valid Petals backup.');
+    throw new Error('This is not a valid Peaceful Momentum backup.');
   }
   return value as unknown as PetalsBackup;
 }

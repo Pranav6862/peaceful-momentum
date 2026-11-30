@@ -1,5 +1,5 @@
 {
-  "name": "petals",
+  "name": "peaceful-momentum",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -28,7 +28,7 @@
     "vite": "^8.3.8",
     "vite-plugin-singlefile": "^2.3.4"
   },
-  "description": "A calm, local-first to-do list. Tasks stay in your browser.",
+  "description": "A calm, local-first to-do list built around gentle momentum",
   "license": "MIT",
   "homepage": "https://peaceful-momentum.vercel.app",
   "repository": {

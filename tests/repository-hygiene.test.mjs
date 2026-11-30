@@ -34,7 +34,9 @@ test('the example env file documents only what has an effect', async () => {
 
 test('package metadata identifies the project, not the starter template', async () => {
   const pkg = JSON.parse(await read('package.json'));
-  assert.equal(pkg.name, 'petals');
+  // The package name should match the repository, not the old app name.
+  assert.equal(pkg.name, 'peaceful-momentum');
+  assert.equal(pkg.description, 'A calm, local-first to-do list built around gentle momentum');
   assert.equal(pkg.license, 'MIT');
   assert.match(pkg.repository.url, /peaceful-momentum/);
   // The README promises Node 22; declare it so npm can warn.

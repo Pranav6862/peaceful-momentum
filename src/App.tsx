@@ -235,7 +235,7 @@ export default function App() {
     if (!text) return;
     // Refuse rather than silently dropping old tasks when storage fills up.
     if (tasks.length >= MAX_TASKS) {
-      setStorageNotice(`Petals can hold ${MAX_TASKS.toLocaleString()} tasks. Archive or delete a few before adding more.`);
+      setStorageNotice(`Peaceful Momentum can hold ${MAX_TASKS.toLocaleString()} tasks. Archive or delete a few before adding more.`);
       return;
     }
     const newTask: Task = {
@@ -483,8 +483,10 @@ export default function App() {
           darkMode ? 'border-[#2e2e3e]' : 'border-rose-100/60'
         }`}
       >
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+          {/* min-w-0 lets this group shrink, so a two-word name wraps inside
+              its own column instead of pushing the controls off the row. */}
+          <div className="flex items-center gap-3 min-w-0">
             <span
               aria-hidden="true"
               className="w-8 h-8 flex items-center justify-center text-slate-400 flex-shrink-0"
@@ -505,14 +507,18 @@ export default function App() {
                 />
               </svg>
             </span>
-            <div>
+            <div className="min-w-0">
+              {/* Two words rather than one, so the name carries the app's
+                  whole idea. It wraps to a second line on narrow phones and
+                  stays on one line from 400px up, which keeps the header the
+                  same height it has always been on larger screens. */}
               <h1
-                className={`text-[18px] font-light tracking-wide ${
+                className={`text-[18px] font-light leading-tight tracking-wide ${
                   darkMode ? 'text-rose-100' : 'text-slate-700'
                 }`}
                 style={{ fontFamily: 'Crimson Pro, serif' }}
               >
-                Petals
+                Peaceful Momentum
               </h1>
             </div>
           </div>

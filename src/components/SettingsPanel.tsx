@@ -99,7 +99,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     const onInstalled = () => {
       setInstallPrompt(null);
       setInstalled(true);
-      setInstallMessage('Petals has been installed. 🌸');
+      setInstallMessage('Peaceful Momentum has been installed. 🌸');
     };
     window.addEventListener('beforeinstallprompt', onInstallable);
     window.addEventListener('appinstalled', onInstalled);
@@ -116,9 +116,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     try {
       await prompt.prompt();
       const choice = await prompt.userChoice;
-      if (choice.outcome === 'dismissed') setInstallMessage('You can install Petals later using your browser menu.');
+      if (choice.outcome === 'dismissed') setInstallMessage('You can install Peaceful Momentum later using your browser menu.');
     } catch {
-      setInstallMessage('Use your browser menu to install Petals, or follow the steps below.');
+      setInstallMessage('Use your browser menu to install Peaceful Momentum, or follow the steps below.');
     }
   };
 
@@ -128,7 +128,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     // Share only the site address, never tasks, settings, or query parameters.
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Petals', text: 'A gentle space for your tasks.', url: shareUrl });
+        await navigator.share({ title: 'Peaceful Momentum', text: 'A gentle space for your tasks.', url: shareUrl });
         return;
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return;
@@ -144,7 +144,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
       // Some browsers or embedded previews block clipboard access.
     }
     setShowShareLink(true);
-    setShareMessage('Select and copy this link to share Petals.');
+    setShareMessage('Select and copy this link to share Peaceful Momentum.');
   };
 
   const downloadBackup = () => {
@@ -171,10 +171,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     setBackupMessage('');
     if (!file) return;
     try {
-      if (file.size > MAX_BACKUP_BYTES) throw new Error('This file is too large to be a Petals backup.');
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('This file is too large to be a Peaceful Momentum backup.');
       setPendingBackup(parseBackup(await file.text()));
     } catch {
-      setBackupMessage('This file could not be read as a Petals backup. Nothing was changed.');
+      setBackupMessage('This file could not be read as a Peaceful Momentum backup. Nothing was changed.');
     }
   };
 
@@ -243,7 +243,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <p className={`text-[16px] mt-1 ${textMuted}`}>Gentle customization</p>
                   <div className="flex flex-wrap items-center gap-x-4">
                     <a href="/about.html" className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
-                      About Petals
+                      About Peaceful Momentum
                     </a>
                     <a href="/privacy.html" className={`inline-flex min-h-11 items-center text-[16px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${textMuted}`}>
                       Privacy
@@ -425,19 +425,19 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               <div ref={installSection} tabIndex={-1} className={`${sectionCard} scroll-mt-3`}>
                 {installed ? (
                   <>
-                    <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Install Petals</h3>
-                    <p className={`text-[16px] leading-relaxed ${textMuted}`}>Petals is on your device. 🌸</p>
+                    <h3 className={`text-[19px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Install Peaceful Momentum</h3>
+                    <p className={`text-[16px] leading-relaxed ${textMuted}`}>Peaceful Momentum is on your device. 🌸</p>
                   </>
                 ) : (
                   <details ref={installDetails} className={`group text-[16px] leading-relaxed ${textMuted}`}>
                     <summary className={`cursor-pointer min-h-11 flex items-center gap-2 w-fit list-none focus-visible:outline-2 focus-visible:outline-offset-2 ${sectionHeading}`}>
-                      <span className="text-[19px] font-normal leading-snug [font-family:'Crimson_Pro',serif]">Install Petals</span>
+                      <span className="text-[19px] font-normal leading-snug [font-family:'Crimson_Pro',serif]">Install Peaceful Momentum</span>
                       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0 group-open:rotate-180"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </summary>
                     <div className="space-y-2 pb-1">
                       {installPrompt && (
                         <button type="button" onClick={() => void installPetals()} className={`${buttonBase} mb-2 ${roseButton}`}>
-                          Install Petals
+                          Install Peaceful Momentum
                         </button>
                       )}
                         <p><span className={`font-medium ${textPrimary}`}>Mac (Safari):</span> Choose <strong className={`font-semibold ${textPrimary}`}>File → Add to Dock</strong>.</p>
@@ -490,10 +490,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               {/* Sharing is entirely optional and only starts on request. */}
               <div className={sectionCard}>
                 <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Share & feedback</h3>
-                <p className={`text-[16px] leading-relaxed ${textMuted}`}>Know someone who might enjoy Petals?</p>
+                <p className={`text-[16px] leading-relaxed ${textMuted}`}>Know someone who might enjoy Peaceful Momentum?</p>
                 <div className="flex flex-wrap gap-2 mt-3">
                   <button type="button" onClick={() => void sharePetals()} className={`${buttonBase} ${roseButton}`}>
-                    Share Petals
+                    Share Peaceful Momentum
                   </button>
                   <a href="https://tally.so/r/RWPkZJ" target="_blank" rel="noopener noreferrer" className={`${buttonBase} ${roseButton}`}>
                     Share feedback
@@ -501,14 +501,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
                 <p className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>Opens the feedback form in a new tab.</p>
                 {shareMessage && <p role="status" className={`text-[16px] leading-relaxed mt-2 ${textMuted}`}>{shareMessage}</p>}
-                {showShareLink && <input aria-label="Petals link to share" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} onClick={(event) => event.currentTarget.select()} className={`w-full min-w-0 min-h-11 mt-2 rounded-xl border px-3 text-[16px] ${inputBg}`} />}
+                {showShareLink && <input aria-label="Peaceful Momentum link to share" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} onClick={(event) => event.currentTarget.select()} className={`w-full min-w-0 min-h-11 mt-2 rounded-xl border px-3 text-[16px] ${inputBg}`} />}
               </div>
 
               {/* A quiet, optional way to support the maker */}
               <div className={sectionCard}>
-                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Support Petals</h3>
+                <h3 className={`text-[21px] font-normal leading-snug mb-3 [font-family:'Crimson_Pro',serif] ${sectionHeading}`}>Support Peaceful Momentum</h3>
                 <p className={`text-[16px] leading-relaxed ${textMuted}`}>
-                  If Petals brings a little calm to your day, you can help it keep growing.
+                  If Peaceful Momentum brings a little calm to your day, you can help it keep growing.
                 </p>
                 {supportLinks.length > 0 ? (
                   <a href={supportLinks[0].url} target="_blank" rel="noopener noreferrer"

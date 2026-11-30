@@ -29,13 +29,13 @@ test('task text is trimmed and capped so storage stays bounded', () => {
 
 test('a backup with an oversized task is rejected', () => {
   const backup = createBackup([task({ text: 'x'.repeat(MAX_TASK_TEXT + 1) })], settings);
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /not a valid Petals backup/);
+  assert.throws(() => parseBackup(JSON.stringify(backup)), /not a valid Peaceful Momentum backup/);
 });
 
 test('a backup with too many tasks is rejected before it can fill storage', () => {
   const many = Array.from({ length: MAX_BACKUP_TASKS + 1 }, (_, index) => task({ id: `t${index}` }));
   const backup = createBackup(many, settings);
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /not a valid Petals backup/);
+  assert.throws(() => parseBackup(JSON.stringify(backup)), /not a valid Peaceful Momentum backup/);
 });
 
 test('a normal backup still round-trips', () => {
