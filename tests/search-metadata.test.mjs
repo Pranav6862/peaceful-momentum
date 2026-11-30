@@ -2,6 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+/**
+ * The text a visitor can actually read: element text with comments, scripts
+ * and styles excluded. Uses a small state machine rather than regex
+ * replacement, so tag-like sequences inside strings cannot confuse it.
+ */
+function visibleText(html) {
+  const skip = new Set(['script', 'style']);
+  let out = '';
+  let i = 0;
+  let skipping = null;
+
+  while (i < html.length) {
+    if (html.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+    if (html[i] === '<') {
+      const match = /^<\/?([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.slice(i));
+      if (match) {
+        const name = match[1].toLowerCase();
+        if (skip.has(name)) skipping = skipping === name ? null : name;
+      }
+      const close = html.indexOf('>', i);
+      i = close === -1 ? html.length : close + 1;
+      out += ' ';
+      continue;
+    }
+    if (!skipping) out += html[i];
+    i += 1;
+  }
+  return out;
+}
+
 test('public pages have descriptive titles and descriptions without blocking indexing', async () => {
   for (const file of ['index.html', 'public/about.html']) {
     const html = await readFile(file, 'utf8');
@@ -201,10 +235,12 @@ test('every public page names the project consistently', async () => {
 
     // "Petals" was the old name and collided with an unrelated app of almost
     // the same name. It must not creep back into anything a visitor reads.
-    const visible = html
-      .replace(/<script[\s\S]*?<\/script>/g, '')
-      .replace(/<style[\s\S]*?<\/style>/g, '');
-    assert.doesNotMatch(visible, /\bPetals\b/, `${file} still shows the old name`);
+    //
+    // Comments, scripts and styles are dropped with a real parser rather than
+    // a regex: stripping tags by pattern is unreliable, which CodeQL is right
+    // to point out even in a test.
+    const text = visibleText(html);
+    assert.doesNotMatch(text, /\bPetals\b/, `${file} still shows the old name`);
   }
 });
 
