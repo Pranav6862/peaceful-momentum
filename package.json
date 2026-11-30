@@ -23,9 +23,9 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
-    "tailwindcss": "4.1.17",
+    "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4"
   },
   "description": "A calm, local-first to-do list built around gentle momentum",
