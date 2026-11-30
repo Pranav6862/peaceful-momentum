@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/og-image.png" alt="Petals — a calm, simple to-do list" width="760">
+  <img src="public/og-image.png" alt="Peaceful Momentum — a calm, simple to-do list" width="760">
 </p>
 
 <h3 align="center">A calm, simple to-do list.</h3>
@@ -9,26 +9,23 @@
 </p>
 
 <p align="center">
-  <a href="https://peaceful-momentum.vercel.app"><b>Open Petals →</b></a>
+  <a href="https://peaceful-momentum.vercel.app"><b>Open the app →</b></a>
   &nbsp;·&nbsp;
   <sub>no account · no server · no tracking</sub>
 </p>
 
 <br>
 
-Petals is a local-first task manager built around gentle momentum rather than
-deadlines. A cherry blossom tree blooms as you complete tasks and starts bare
-again each morning, so progress reads like a garden instead of a backlog.
-
-The repository is **Peaceful Momentum**. The app is **Petals**. One project,
-two names.
+A local-first task manager built around gentle momentum rather than deadlines.
+A cherry blossom tree blooms as you complete tasks and starts bare again each
+morning, so progress reads like a garden instead of a backlog.
 
 ---
 
 ```
-21 source files      4,128 lines     5 runtime deps
+21 source files      4,136 lines     5 runtime deps
 1 HTML file          151 KB gzipped   0 API calls
-98 tests             17 files         0 build step to run them
+99 tests             17 files         0 build step to run them
 ```
 
 | | |
@@ -87,7 +84,7 @@ path is testable without a browser.
 
 **Task lifespan** — let a task live an hour, a day, a week, or as long as you like
 
-**Daily check-in** — at a time you choose, Petals asks what to do with anything unfinished
+**Daily check-in** — at a time you choose, the app asks what to do with anything unfinished
 
 **Forgotten drawer** — expired and archived tasks wait here, restorable or removable
 
@@ -114,7 +111,7 @@ silent write failure is worse than a refusal.
 
 ## Tests
 
-`npm test` runs 98 tests across 17 files with `node --test`, directly against
+`npm test` runs 99 tests across 17 files with `node --test`, directly against
 the TypeScript sources — no build, no bundler, no DOM library.
 
 They are not coverage theatre. They assert things that have actually broken or
@@ -143,7 +140,7 @@ npm run preview    # serve the built bundle
 ```
 
 ```bash
-npm test           # 98 tests, run against the sources
+npm test           # 99 tests, run against the sources
 npm run typecheck  # TypeScript, no emit
 ```
 
@@ -156,7 +153,7 @@ Five runtime dependencies: `react`, `react-dom`, `framer-motion`, `date-fns`,
 ### On motion
 
 Continuous animation is the expensive part of an interface like this, especially
-on phones. Petals treats two conditions as calm mode: the operating system's
+on phones. The app treats two conditions as calm mode: the operating system's
 *reduce motion* setting, and a viewport 640 px wide or narrower.
 
 In calm mode the tree is drawn once and left still — ambient petals, endless
@@ -165,7 +162,7 @@ This is not a preference toggle; it is decided from the media query on mount.
 
 ## Privacy
 
-Petals is local-first, with no accounts and no server, so there is no user
+Peaceful Momentum is local-first, with no accounts and no server, so there is no user
 database to breach.
 
 Every task and setting lives in `localStorage` on your device — no account, no

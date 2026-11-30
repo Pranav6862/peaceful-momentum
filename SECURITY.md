@@ -1,6 +1,6 @@
 # Security
 
-Petals is a small, local-first app with no accounts, no server, and no database.
+Peaceful Momentum is a small, local-first app with no accounts, no server, and no database.
 That removes most of the usual attack surface — but not all of it. This page
 records what protects the project and how to report a problem.
 
@@ -15,14 +15,14 @@ not include details.
 
 You can expect an acknowledgement within a few days. There is no bug bounty.
 
-## What Petals stores, and where
+## What the app stores, and where
 
 - **Tasks and settings** live in the browser's `localStorage` on the user's own
   device. Nothing is uploaded.
 - **No accounts, no passwords, no sessions, no database.**
 - **Backups** are plain JSON files downloaded to the user's device. They are not
   encrypted, and the app says so.
-- **Payments** are handled entirely by Razorpay on their own domain. Petals never
+- **Payments** are handled entirely by Razorpay on their own domain. the app never
   receives card, UPI, or bank details. The only payment link in the code is a
   public URL.
 
@@ -44,7 +44,7 @@ You can expect an acknowledgement within a few days. There is no bug bounty.
 
 ## Input limits
 
-Petals has no server, so the realistic failure is not a remote exploit — it is
+The app has no server, so the realistic failure is not a remote exploit — it is
 storage filling up and tasks failing to save without anyone noticing. These
 limits make that impossible to hit by accident:
 

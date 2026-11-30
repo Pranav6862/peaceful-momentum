@@ -2,10 +2,44 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+/**
+ * The text a visitor can actually read: element text with comments, scripts
+ * and styles excluded. Uses a small state machine rather than regex
+ * replacement, so tag-like sequences inside strings cannot confuse it.
+ */
+function visibleText(html) {
+  const skip = new Set(['script', 'style']);
+  let out = '';
+  let i = 0;
+  let skipping = null;
+
+  while (i < html.length) {
+    if (html.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+    if (html[i] === '<') {
+      const match = /^<\/?([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.slice(i));
+      if (match) {
+        const name = match[1].toLowerCase();
+        if (skip.has(name)) skipping = skipping === name ? null : name;
+      }
+      const close = html.indexOf('>', i);
+      i = close === -1 ? html.length : close + 1;
+      out += ' ';
+      continue;
+    }
+    if (!skipping) out += html[i];
+    i += 1;
+  }
+  return out;
+}
+
 test('public pages have descriptive titles and descriptions without blocking indexing', async () => {
   for (const file of ['index.html', 'public/about.html']) {
     const html = await readFile(file, 'utf8');
-    assert.match(html, /<title>[^<]*Petals[^<]*<\/title>/i);
+    assert.match(html, /<title>[^<]*Peaceful Momentum[^<]*<\/title>/i);
     assert.match(html, /<meta\s+name=["']description["']\s+content=["'][^"']+["']/i);
     assert.doesNotMatch(html, /<meta\s+name=["']robots["'][^>]*noindex/i);
   }
@@ -71,7 +105,7 @@ test('structured data parses and describes a free web app', async () => {
 
   const app = byType('WebApplication');
   assert.ok(app, 'expected a WebApplication node');
-  assert.equal(app.name, 'Petals');
+  assert.equal(app.name, 'Peaceful Momentum');
   assert.equal(app.offers.price, '0');
   assert.equal(app.isAccessibleForFree, true);
   assert.equal(app.url, 'https://peaceful-momentum.vercel.app/');
@@ -88,13 +122,13 @@ test('the homepage tells search engines which names it goes by', async () => {
   // result. The repository is called peaceful-momentum but the app is Petals,
   // so both names have to be present or the two look like different things.
   assert.ok(site, 'expected a WebSite node');
-  assert.equal(site.name, 'Petals');
+  assert.equal(site.name, 'Peaceful Momentum');
   assert.ok(Array.isArray(site.alternateName));
-  assert.ok(site.alternateName.includes('Peaceful Momentum'));
+  assert.ok(site.alternateName.includes('peaceful-momentum.vercel.app'));
 
   // The other name signals must agree with the structured data.
-  assert.match(page, /<meta property="og:site_name" content="Petals"/);
-  assert.match(page, /<title>[^<]*Petals[^<]*\(Peaceful Momentum\)[^<]*<\/title>/);
+  assert.match(page, /<meta property="og:site_name" content="Peaceful Momentum"/);
+  assert.match(page, /<title>[^<]*Peaceful Momentum[^<]*<\/title>/);
 });
 
 test('the homepage is readable without JavaScript', async () => {
@@ -153,7 +187,7 @@ test('the privacy page is reachable and listed in the sitemap', async () => {
   const sw = await readFile('public/sw.js', 'utf8');
 
   assert.match(privacy, /<link rel="canonical" href="https:\/\/peaceful-momentum\.vercel\.app\/privacy\.html">/);
-  assert.match(privacy, /<title>Privacy — Petals[^<]*<\/title>/);
+  assert.match(privacy, /<title>Privacy — Peaceful Momentum<\/title>/);
   assert.match(sitemap, /<loc>https:\/\/peaceful-momentum\.vercel\.app\/privacy\.html<\/loc>/);
   // Discoverable from the About page, not orphaned.
   assert.match(about, /href="\/privacy\.html"/);
@@ -198,7 +232,15 @@ test('every public page names the project consistently', async () => {
   for (const file of pages) {
     const html = await readFile(file, 'utf8');
     assert.match(html, /Peaceful Momentum/, `${file} never mentions Peaceful Momentum`);
-    assert.match(html, /Petals/, `${file} never mentions Petals`);
+
+    // "Petals" was the old name and collided with an unrelated app of almost
+    // the same name. It must not creep back into anything a visitor reads.
+    //
+    // Comments, scripts and styles are dropped with a real parser rather than
+    // a regex: stripping tags by pattern is unreliable, which CodeQL is right
+    // to point out even in a test.
+    const text = visibleText(html);
+    assert.doesNotMatch(text, /\bPetals\b/, `${file} still shows the old name`);
   }
 });
 

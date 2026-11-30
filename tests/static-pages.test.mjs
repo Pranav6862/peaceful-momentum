@@ -124,3 +124,24 @@ test('decorative icons do not compete with first paint', async () => {
     assert.match(tag, /fetchpriority="low"/, `${file} should be low priority`);
   }
 });
+
+test('the app calls itself Peaceful Momentum everywhere a person can read it', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const app = await readFile('src/App.tsx', 'utf8');
+  const settings = await readFile('src/components/SettingsPanel.tsx', 'utf8');
+
+  // The header must carry the real name.
+  assert.match(app, /<h1[^>]*>\s*Peaceful Momentum\s*<\/h1>/s);
+
+  // Any line of code that mentions the old name, other than the two places it
+  // is deliberate: the backup format marker and the tree-stage description.
+  const allowed = [/app: 'Petals'/, /app !== 'Petals'/, /value\.app !== 'Petals'/,
+                   /Petals drifting/, /PetalsBackup/, /installPetals/, /sharePetals/,
+                   /\/\//, /\{?\/\*/];
+
+  const offenders = [...app.split('\n'), ...settings.split('\n')].filter((line) =>
+    /\bPetals\b/.test(line) && !allowed.some((pattern) => pattern.test(line)),
+  );
+
+  assert.deepEqual(offenders, [], `these lines still use the old name:\n${offenders.join('\n')}`);
+});
